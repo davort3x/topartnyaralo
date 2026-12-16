@@ -1,5 +1,5 @@
 /** Public marketing metadata. Update this origin centrally if a custom domain is connected. */
-export const siteOrigin='https://topart-nyaralo-sarospatak.davort3x.chatgpt.site';
+export const siteOrigin='https://topartnyaralo.hu';
 const url=path=>new URL(path,siteOrigin).href;
 const homeUrl=lang=>url(lang==='en'?'/en':'/');
 const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
