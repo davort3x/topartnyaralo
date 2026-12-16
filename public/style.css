@@ -836,3 +836,8 @@ main .region-card img[src="/assets/region-tokaj-vineyards.webp"]{object-position
   .fishing-copy>p:not(.eyebrow){margin:14px 0}
   .fishing-points{margin:16px 0}
 }
+
+
+/* Equal-size image frames, independent of the original photo orientation. */
+.experiences .experience-media{position:relative;width:100%;aspect-ratio:7/5;overflow:hidden;min-width:0;align-self:start;flex:none}
+main .experiences .experience-card .experience-media img[style*="--photo-ratio"]{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;margin:0}
