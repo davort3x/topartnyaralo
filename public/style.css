@@ -855,3 +855,36 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
     .experiences .experience-media{height:calc(100cqw * 5 / 7)}
   }
 }
+
+/* Native date inputs remain the interactive, accessible controls. A localized
+   readout makes empty dates visible even in iOS Safari. */
+.hero-date-control{position:relative;min-width:0;width:100%;height:44px;border-radius:2px}
+.hero-date-display{display:flex;align-items:center;gap:8px;min-width:0;height:100%;color:#e4e9e5;font-size:clamp(13px,1.1vw,17px);line-height:1.3;pointer-events:none}
+.hero-date-icon{flex:0 0 17px;width:17px;height:17px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18m-12 5h2m4 0h2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18m-12 5h2m4 0h2'/%3E%3C/svg%3E") center/contain no-repeat}
+.hero-date-text{min-width:0;overflow-wrap:anywhere}
+.hero-date-control.has-date .hero-date-display{color:#f4f3eb}
+.hero-v3 .hero-date-control input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-height:44px;opacity:0;cursor:pointer;margin:0;padding:0;appearance:auto;-webkit-appearance:auto}
+.hero-date-control:focus-within{outline:2px solid #e4d5b6;outline-offset:3px}
+@media(max-width:860px){
+  .fishing-section .fishing-visual{width:100%;max-width:none;margin:0;justify-self:stretch}
+  .fishing-section .fishing-frame img{display:block;width:100%;height:auto;object-fit:contain}
+  .fishing-section .fishing-actions{width:100%;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+  .region-heading>div>.eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+  .region-heading>div>.eyebrow::before,.region-heading>div>.eyebrow::after{content:"";height:1px;flex:0 1 32px;background:currentColor;opacity:.85}
+  #felszereltseg .stay-copy>.button,.location-main>.button{display:flex;width:fit-content;max-width:100%;margin-inline:auto;align-self:center;text-align:center}
+}
+@media(max-width:560px){
+  /* The photo is its own unobstructed row, with the booking bar below it. */
+  .hero.hero-v3{grid-template-rows:auto auto;align-items:stretch;background:var(--cream);padding-bottom:14px}
+  .hero-v3>.hero-media,.hero-v3>.hero-overlay{position:absolute;grid-area:1/1/2/2;inset:0;height:100%;width:100%}
+  .hero-v3>.hero-media img{object-position:center center}
+  .hero-v3>.hero-overlay{background:linear-gradient(180deg,rgba(13,27,31,.70) 0%,rgba(13,27,31,.54) 31%,rgba(13,27,31,.20) 59%,rgba(13,27,31,0) 84%),linear-gradient(90deg,rgba(13,27,31,.29),transparent 90%)}
+  .hero-v3 .hero-content{grid-area:1/1/2/2;align-self:start;min-height:clamp(440px,122vw,585px);padding-bottom:124px}
+  .hero-v3 .booking-wrap{grid-area:2/1/3/2;margin:14px auto 0}
+  .hero-v3 .booking-caption{color:var(--muted);text-shadow:none}
+  .hero-v3 .date-field select{height:44px}
+  .hero-date-display{gap:6px;font-size:14px}
+}
+@media(max-width:380px){.hero-date-display{font-size:12px;gap:5px}.hero-date-icon{width:15px;height:15px;flex-basis:15px}}
+.hero-date-control input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+@media(max-width:380px){.region-heading>div>.eyebrow{gap:7px;font-size:11px;letter-spacing:.085em}.region-heading>div>.eyebrow::before,.region-heading>div>.eyebrow::after{flex-basis:20px}}
