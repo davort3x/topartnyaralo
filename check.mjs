@@ -72,3 +72,12 @@ const moreRegion=region.match(/<div class="region-more">[\s\S]*?<div class="regi
 for(const name of ['Végardó thermal baths','Rákóczi Castle, Sárospatak','Füzér Castle','Hercegkút wine cellars'])if(!moreRegion.includes('data-en="'+name+'"'))throw Error('Missing secondary destination '+name);
 if(!fs.readFileSync('public/style.css','utf8').includes('.region-travel::before')||!fs.existsSync('public/assets/car.svg'))throw Error('Missing driving icon');
 console.log('Verified first-screen booking, compact experience grid, '+visiblePhotos.length+' unique homepage photos, regional order and updated four-reed logo.');
+
+for(const lang of ['hu','en']){
+ const page=renderHome(html,lang);
+ for(const field of ['arrival','departure']){
+  if(!page.includes('id="'+field+'Picker" class="hero-date-picker" type="button" aria-haspopup="dialog"')||!page.includes('id="'+field+'" name="'+field+'" type="date" hidden'))throw Error('Hero must use the priced booking calendar: '+field);
+ }
+ if(!page.includes(lang==='hu'?'Ft / éjszaka':'HUF / night'))throw Error('Missing per-night currency label');
+}
+console.log('Verified both localized hero date-picker buttons and nightly price unit.');
