@@ -5,9 +5,12 @@ import home from "../content/home.html?raw";
 import adminPage from "../content/admin.html?raw";
 import { reservationsAPI, isAdmin } from "./reservations";
 import { renderHome, robotsTxt, sitemapXml, llmsTxt } from "./site-seo.mjs";
-const pages={hu:renderHome(home,"hu"),en:renderHome(home,"en")};
+import optimizedAssets from "./optimized-assets.json";
+const optimized=(body:string)=>body.replace(/(href|src)="\/(style\.css|script\.js|admin\.js)"/g,(_match,attribute,file:keyof typeof optimizedAssets)=>`${attribute}="${optimizedAssets[file]}"`);
+const pages={hu:optimized(renderHome(home,"hu")),en:optimized(renderHome(home,"en"))};
+const ownerPanel=optimized(adminPage);
 const resource=(body:string,type:string)=>new Response(body,{headers:{"Content-Type":type,"Cache-Control":"public, max-age=3600","X-Content-Type-Options":"nosniff"}});
-const html=(body:string,status=200,noindex=false)=>new Response(body,{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin",...(noindex?{"X-Robots-Tag":"noindex, nofollow","Cache-Control":"no-store"}:{})}});
+const html=(body:string,status=200,noindex=false)=>new Response(body,{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","Permissions-Policy":"camera=(), microphone=(), geolocation=()",...(noindex?{"X-Robots-Tag":"noindex, nofollow","Cache-Control":"no-store"}:{})}});
 export default {
  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
   const url=new URL(request.url);
@@ -18,15 +21,14 @@ export default {
     if(!request.headers.get('oai-authenticated-user-id'))return html('<!doctype html><title>Owner sign-in</title><p><a href="/signin-with-chatgpt?return_to=%2Fadmin" target="_top">Sign in with ChatGPT to access the owner panel</a></p>',401,true);
     return html('<!doctype html><title>Owner sign-in</title><p>Access is restricted to the property owner.</p><p><a href="/">Return to the site</a></p>',403,true);
    }
-   return html(adminPage,200,true)
+   return html(ownerPanel,200,true)
   }
   if(url.pathname==='/robots.txt')return resource(robotsTxt,'text/plain; charset=utf-8');
   if(url.pathname==='/sitemap.xml')return resource(sitemapXml,'application/xml; charset=utf-8');
   if(url.pathname==='/llms.txt')return resource(llmsTxt,'text/plain; charset=utf-8');
   if(url.pathname==='/en/')return new Response(null,{status:301,headers:{Location:'/en'}});
   if(url.pathname==='/index.html'||url.pathname==='/hu'||url.pathname==='/hu/')return new Response(null,{status:301,headers:{Location:'/'}});
-  if(url.pathname==='/')return html(pages.hu);
-  if(url.pathname==='/en')return html(pages.en);
+  if(url.pathname==='/'||url.pathname==='/en')return html(pages[url.pathname==='/en'?'en':'hu']);
   let binding = ctx.props?.CONNECTORS;
   if (dev && !binding && env.CONNECTORS) {
     const preview = env.CONNECTORS;

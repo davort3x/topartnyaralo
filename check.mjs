@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const paths=['content/home.html','content/admin.html','public/style.css','public/script.js','public/admin.js'];
 const refs=new Set();
-for(const f of paths){const s=fs.readFileSync(f,'utf8');for(const m of s.matchAll(/assets\/[a-zA-Z0-9_-]+\.(?:webp|woff2?|svg)/g))refs.add(m[0])}
+for(const f of paths){const s=fs.readFileSync(f,'utf8');for(const m of s.matchAll(/assets\/[a-zA-Z0-9_-]+\.(?:webp|avif|woff2?|svg)/g))refs.add(m[0])}
 for(const ref of refs)if(!fs.existsSync('public/'+ref))throw Error('Missing '+ref);
 for(const m of fs.readFileSync('public/script.js','utf8').split('const gallery=')[1].split(';')[0].matchAll(/\['([a-z0-9-]+)','[^']*','[^']*'\]/g)){if(!fs.existsSync('public/assets/'+m[1]+'.webp'))throw Error('Missing gallery '+m[1])}
 const html=fs.readFileSync('content/home.html','utf8');
@@ -42,13 +42,13 @@ for(const lang of ['hu','en']){
  if((page.match(/aria-current="page"/g)||[]).length!==1)throw Error('Language indicator');
 }
 const photos=fs.readdirSync('public/assets').filter(f=>/\.(webp|png|jpe?g|gif|avif|bmp|tiff?)$/i.test(f));
-for(const f of photos){const b=fs.readFileSync('public/assets/'+f);if(!f.endsWith('.webp')||b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WEBP')throw Error('Not actual WebP: '+f);}
+for(const f of photos){const b=fs.readFileSync('public/assets/'+f);if(f.endsWith('.avif')){if(b.toString('ascii',4,8)!=='ftyp'||!b.subarray(8,40).includes(Buffer.from('avif')))throw Error('Not actual AVIF: '+f)}else if(!f.endsWith('.webp')||b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WEBP')throw Error('Not actual WebP: '+f);}
 if(!robotsTxt.includes('Allow: /\nDisallow: /admin\nDisallow: /api/')||!sitemapXml.includes(siteOrigin+'/en')||!llmsTxt.includes(siteOrigin+'/en'))throw Error('Crawler files missing');
-console.log('Verified',photos.length,'actual WebP image files, two server-rendered locales, metadata, structured data, crawler resources and locale navigation.');
+console.log('Verified',photos.length,'actual WebP/AVIF image files, two server-rendered locales, metadata, structured data, crawler resources and locale navigation.');
 const firstHero=html.match(/<section class="hero hero-v3"[\s\S]*?<\/section>/)?.[0];
 if(!firstHero?.includes('id="bookingBar"')||firstHero.includes('class="button hero-book"'))throw Error('Booking form must be visible directly in hero');
 if(html.includes('No itinerary required.'))throw Error('Obsolete experiences copy');
-const introPhoto=html.match(/<div class="intro-image"><img src="([^"]+)"/)?.[1];
+const introPhoto=html.match(/<div class="intro-image">(?:<picture><source[^>]*>)?<img src="([^"]+)"/)?.[1];
 if(introPhoto!=='/assets/aerial.webp'||galleryEntries[0]!=='drone-overlook'||galleryEntries[14]!=='aerial')throw Error('Intro/galleried aerial swap mismatch');
 const curated=html.match(/<div class="gallery-grid" id="galleryGrid">[\s\S]*?<div class="gallery-action">/)?.[0];
 if(!curated||!curated.includes('/assets/house.webp')||!curated.includes('/assets/waterfront.webp')||curated.includes('/assets/drone-overlook.webp')||['night','drone-cabin','drone-river','playground','fishing'].some(x=>curated.includes('/assets/'+x+'.webp')))throw Error('Curated gallery mismatch');
