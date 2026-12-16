@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, primaryKey } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, primaryKey, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const propertySettings=sqliteTable('property_settings',{
  id:integer('id').primaryKey(),
@@ -8,6 +8,7 @@ export const propertySettings=sqliteTable('property_settings',{
  minimum:integer('minimum').notNull(),
  cityTax:integer('city_tax').notNull().default(0),
  liveEnabled:integer('live_enabled').notNull().default(0),
+ bookingFlow:text('booking_flow').notNull().default('instant'),
  termsHu:text('terms_hu').notNull().default(''),
  termsEn:text('terms_en').notNull().default(''),
  privacyHu:text('privacy_hu').notNull().default(''),
@@ -26,8 +27,13 @@ export const bookings=sqliteTable('bookings',{
  nights:integer('nights').notNull(),
  total:integer('total').notNull(),
  state:text('state').notNull(),
- created:text('created').notNull()
-});
+ created:text('created').notNull(),
+ language:text('language').notNull().default('hu'),
+ source:text('source').notNull().default('website'),
+ requestKey:text('request_key'),
+ quoteJson:text('quote_json'),
+ policyHash:text('policy_hash'),
+}, t=>[uniqueIndex('bookings_request_key_unique').on(t.requestKey)]);
 export const inventory=sqliteTable('inventory',{
  mode:text('mode').notNull(),
  day:text('day').notNull(),
@@ -37,3 +43,13 @@ export const inventory=sqliteTable('inventory',{
 export const rates=sqliteTable('rate_overrides',{
  mode:text('mode').notNull(),day:text('day').notNull(),price:integer('price').notNull()
 }, t=>[primaryKey({columns:[t.mode,t.day]})]);
+
+export const bookingNotifications=sqliteTable('booking_notifications',{
+ id:text('id').primaryKey(),reference:text('reference').notNull(),event:text('event').notNull(),audience:text('audience').notNull(),
+ state:text('state').notNull().default('pending'),attempts:integer('attempts').notNull().default(0),
+ firstAttempt:text('first_attempt'),updated:text('updated').notNull(),providerId:text('provider_id'),error:text('error'),
+ payload:text('payload')
+});
+export const bookingLimits=sqliteTable('booking_limits',{
+ key:text('key').primaryKey(),count:integer('count').notNull(),expires:text('expires').notNull()
+});

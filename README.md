@@ -140,13 +140,36 @@ night from simultaneous reservations. Dates use Europe/Budapest; checkout is
 exclusive. The dashboard at /admin uses ChatGPT sign-in plus ADMIN_EMAILS.
 
 **Demo mode by default**: 48,000 HUF weekdays / 58,000 HUF Fri–Sat,
-minimum 2 nights, sample occupancy only. Test reservations and blocks are
-isolated from live inventory. No automatic email, payment, external calendar
-sync or NTAK/VIZA integration is configured. Before real launch, owner must
-supply actual rates, existing bookings, tax rules/exemptions, verified
-terms/privacy HU/EN, notification access and approve public photo use;
-connect payments and booking-channel sync if required. Never activate live
-with unsynchronized availability.
+minimum 2 nights, sample occupancy only. Demo bookings and blocks are isolated
+from live inventory, and demo sends never contact Resend. The owner selects
+instant confirmation or manual approval in /admin. Requests do not hold nights
+until approved; the unique inventory constraint prevents double-booking on
+approval. The owner can also record phone, Facebook and other manual bookings.
+
+### Transactional email (Resend)
+1. Register a Resend account and verify the sending-only domain
+   `mail.topartnyaralo.hu`. Add the exact DKIM and return-path DNS records shown
+   by Resend in Rackhost; preserve root-domain Zoho MX, SPF, DKIM, DMARC and the
+   website records. Do not enable receiving or replace the Zoho records.
+2. Create a domain-scoped, sending-only API key. Configure it as a secret
+   `RESEND_API_KEY` in the Sites environment, never in source control or chat.
+   Set `BOOKING_FROM_EMAIL=booking@mail.topartnyaralo.hu` and
+   `BOOKING_OWNER_EMAIL=info@topartnyaralo.hu`. Guest email replies go to the
+   Zoho owner mailbox; owner notifications can reply to the guest.
+3. In /admin send a test message and verify receipt in Zoho. Accepted means
+   Resend accepted the API call, not necessarily delivered to the inbox.
+   Notifications are saved transactionally with bookings. Failed/uncertain
+   sends can be retried from /admin within the safe idempotency window (23h);
+   never create a new reservation just because a message failed.
+4. Keep demo mode until the owner confirms the actual rates, minimum stay,
+   existing bookings, tax rules/exemptions, HU/EN terms/privacy, notification
+   access and operating workflow. Live mode requires configured email and a
+   successful test submission, plus explicit owner confirmation.
+   Online payment, external calendar synchronization and NTAK/VIZA integration
+   are not included. Verify external availability before activating live.
+
+Run `node scripts/test-booking.mjs` for the isolated SQLite/D1 booking and
+mock Resend integration suite.
 
 `node check.mjs` validates references, script syntax and metadata.
 

@@ -8,6 +8,20 @@
       "when": 1797360745852,
       "tag": "0000_supreme_venus",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797455219706,
+      "tag": "0001_booking_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797455274873,
+      "tag": "0002_booking_rate_limits",
+      "breakpoints": true
     }
   ]
 }
