@@ -841,3 +841,17 @@ main .region-card img[src="/assets/region-tokaj-vineyards.webp"]{object-position
 /* Equal-size image frames, independent of the original photo orientation. */
 .experiences .experience-media{position:relative;width:100%;aspect-ratio:7/5;overflow:hidden;min-width:0;align-self:start;flex:none}
 main .experiences .experience-card .experience-media img[style*="--photo-ratio"]{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;margin:0}
+
+/* Derive every frame's height from the same grid width, not each independently
+   rounded column width. Keep the photograph cropped within its shared frame. */
+@supports (width:1cqw){
+  .experiences .experience-grid{container-type:inline-size;--experience-gap:24px;column-gap:var(--experience-gap)}
+  .experiences .experience-media{height:calc((100cqw - 2 * var(--experience-gap)) * 5 / 21);aspect-ratio:auto}
+  @media(max-width:860px){
+    .experiences .experience-grid{--experience-gap:16px}
+  }
+  @media(max-width:620px){
+    .experiences .experience-grid{--experience-gap:24px}
+    .experiences .experience-media{height:calc(100cqw * 5 / 7)}
+  }
+}
