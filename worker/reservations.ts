@@ -1,4 +1,4 @@
-import { mailConfig, notificationStatements, sendBookingNotifications, sendNotification, type MailEvent } from "./booking-email";
+import { mailConfig, mailContent, notificationStatements, sendBookingNotifications, sendNotification, type MailEvent, type BookingMail } from "./booking-email";
 type DB = D1Database;
 type Settings={weekday:number,weekend:number,cleaning:number,minimum:number,city_tax:number,live_enabled:number,booking_flow:string,terms_hu:string,terms_en:string,privacy_hu:string,privacy_en:string};
 const demoSettings:Settings={weekday:48000,weekend:58000,cleaning:0,minimum:2,city_tax:0,live_enabled:0,booking_flow:'instant',terms_hu:'',terms_en:'',privacy_hu:'',privacy_en:''};
@@ -64,7 +64,7 @@ async function body(request:Request){
 }
 function ref(){return 'TP-'+crypto.randomUUID().replace(/-/g,'').slice(0,12).toUpperCase();}
 type BookingRow={reference:string;mode:string;arrival:string;departure:string;guests:number;name:string;email:string;phone:string;notes:string;nights:number;total:number;state:string;language:string;source:string;quote_json:string|null;request_key:string|null};
-async function testPassed(db:DB,env:Cloudflare.Env){const config=mailConfig(env);if(!config.configured)return false;return !!await db.prepare("SELECT id FROM booking_notifications WHERE event='test' AND state='accepted' AND json_extract(payload,'$.from')=? AND json_extract(payload,'$.to[0]')=? LIMIT 1").bind(`Tópart Nyaraló <${config.from}>`,config.owner).first()}
+async function testPassed(db:DB,env:Cloudflare.Env){const config=mailConfig(env);if(!config.configured)return false;return !!await db.prepare("SELECT id FROM booking_notifications WHERE event='test' AND audience='owner' AND state='accepted' AND json_extract(payload,'$.from')=? AND json_extract(payload,'$.to[0]')=? LIMIT 1").bind(`Tópart Nyaraló <${config.from}>`,config.owner).first()}
 const emailValid=(s:string)=>/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(s);
 const hash=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(n=>n.toString(16).padStart(2,'0')).join('');
 async function limit(db:DB,request:Request,email:string){
@@ -75,7 +75,7 @@ async function limit(db:DB,request:Request,email:string){
  await db.prepare('DELETE FROM booking_limits WHERE expires<?').bind(now.toISOString()).run();
 }
 const eventFor=(state:string):MailEvent=>state==='pending'?'requested':state==='cancelled'?'cancelled':'confirmed';
-function resultOf(b:BookingRow,emailStatus:string){let saved={};try{saved=b.quote_json?JSON.parse(b.quote_json):{}}catch{}return {...saved,reference:b.reference,mode:b.mode,arrival:b.arrival,departure:b.departure,nights:b.nights,guests:b.guests,total:b.total,state:b.state,emailStatus};}
+function resultOf(b:BookingRow,emailStatus:string){let saved={};try{saved=b.quote_json?JSON.parse(b.quote_json):{}}catch{}delete (saved as any).policyText;return {...saved,reference:b.reference,mode:b.mode,arrival:b.arrival,departure:b.departure,nights:b.nights,guests:b.guests,total:b.total,state:b.state,emailStatus};}
 async function existingRequest(db:DB,key:string,body:any,email:string){const row=await db.prepare('SELECT * FROM bookings WHERE request_key=?').bind(key).first<BookingRow>();if(!row)return null;if(row.email.toLowerCase()!==email.toLowerCase()||row.arrival!==body.arrival||row.departure!==body.departure||row.guests!==body.guests||row.total!==body.expectedTotal)fail(409,'request_conflict');const status=await db.prepare('SELECT state FROM booking_notifications WHERE reference=? AND event=? AND audience=\'guest\'').bind(row.reference,eventFor(row.state)).first<{state:string}>();return resultOf(row,status?.state||'not_requested')}
 async function createBooking(db:DB,env:Cloudflare.Env,s:Settings,b:any,source:string,request?:Request){
  const m=modeOf(s),name=clean(b.name,100),email=clean(b.email,200),phone=clean(b.phone,40),notes=clean(b.notes,500),lang=b.language==='en'?'en':'hu';
@@ -89,10 +89,11 @@ async function createBooking(db:DB,env:Cloudflare.Env,s:Settings,b:any,source:st
  if(request&&m==='live')await limit(db,request,email);
  const reference=ref(),created=new Date().toISOString(),state=source==='website'&&s.booking_flow==='request'?'pending':'confirmed',event=eventFor(state);
  const policy=source==='website'?await hash(JSON.stringify([s.terms_hu,s.terms_en,s.privacy_hu,s.privacy_en])):null;
- if(source==='website'&&b.policyHash&&b.policyHash!==policy)fail(409,'policies_changed');
+ if(source==='website'&&((m==='live'&&b.policyHash!==policy)||(b.policyHash&&b.policyHash!==policy)))fail(409,'policies_changed');
  const notify=source==='website'||(b.notifyGuest===true&&emailValid(email));
+ const storedQuote={...q,...(source==='website'&&m==='live'?{policyText:{terms:lang==='en'?s.terms_en:s.terms_hu,privacy:lang==='en'?s.privacy_en:s.privacy_hu}}:{})};
  try {
- const statements=[db.prepare('INSERT INTO bookings(reference,mode,arrival,departure,guests,name,email,phone,notes,nights,total,state,created,language,source,request_key,quote_json,policy_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(reference,m,q.arrival,q.departure,q.guests,name,email,phone,notes,q.nights,q.total,state,created,lang,source,key,JSON.stringify(q),policy),
+ const statements=[db.prepare('INSERT INTO bookings(reference,mode,arrival,departure,guests,name,email,phone,notes,nights,total,state,created,language,source,request_key,quote_json,policy_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(reference,m,q.arrival,q.departure,q.guests,name,email,phone,notes,q.nights,q.total,state,created,lang,source,key,JSON.stringify(storedQuote),policy),
  ...(state==='confirmed'?dateRange(q.arrival,q.departure).map(day=>db.prepare("INSERT INTO inventory(mode,day,kind,reference) VALUES (?,?,\'booking\',?)").bind(m,day,reference)):[]),
  ...(notify?notificationStatements(db,reference,event,m,created):[])];
  const result=await db.batch(statements);if(result.some(r=>!r.success))fail(409,'unavailable');
@@ -138,7 +139,7 @@ export async function reservationsAPI(request:Request,env:Cloudflare.Env,dev:boo
  const termsHu=clean(b.terms_hu,3000),termsEn=clean(b.terms_en,3000),privacyHu=clean(b.privacy_hu,3000),privacyEn=clean(b.privacy_en,3000);
  const live=b.live_enabled===1?1:0,flow=b.booking_flow==='request'?'request':'instant';
  // The owner explicitly confirms rates and both language versions of legally required text before live activation.
- if(live&&(!termsHu||!termsEn||!privacyHu||!privacyEn||b.confirmLive!==true))fail(400,'live_requirements');
+ if(live&&(!termsHu||!termsEn||!privacyHu||!privacyEn||[termsHu,termsEn,privacyHu,privacyEn].some(v=>/\[\[|\]\]/.test(v))||b.confirmLive!==true))fail(400,'live_requirements');
  if(live&&!s.live_enabled&&!await testPassed(d,env))fail(400,'email_required');
  await d.prepare('INSERT INTO property_settings(id,weekday,weekend,cleaning,minimum,city_tax,live_enabled,terms_hu,terms_en,privacy_hu,privacy_en,booking_flow) VALUES (1,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET weekday=excluded.weekday,weekend=excluded.weekend,cleaning=excluded.cleaning,minimum=excluded.minimum,city_tax=excluded.city_tax,live_enabled=excluded.live_enabled,terms_hu=excluded.terms_hu,terms_en=excluded.terms_en,privacy_hu=excluded.privacy_hu,privacy_en=excluded.privacy_en,booking_flow=excluded.booking_flow').bind(b.weekday,b.weekend,b.cleaning,b.minimum,b.city_tax,live,termsHu,termsEn,privacyHu,privacyEn,flow).run();
  return json({ok:true,mode:live?'live':'demo'});
@@ -165,9 +166,23 @@ export async function reservationsAPI(request:Request,env:Cloudflare.Env,dev:boo
  await sendBookingNotifications(d,env,reference,'cancelled');return json({ok:true});
  }
  if(route==='/api/admin/email-test'&&method==='POST'){
- await body(request);if(!mailConfig(env).configured)fail(400,'email_required');
+ const b=await body(request);if(!mailConfig(env).configured)fail(400,'email_required');
+ const event=b.event,preview=event!==undefined;
+ if(preview&&(!['requested','confirmed','cancelled'].includes(event)||typeof b.guestEmail!=='string'||b.guestEmail.length>200||!emailValid(b.guestEmail.trim())||!['hu','en'].includes(b.language)))fail(400,'invalid_contact');
  const recent=await d.prepare("SELECT id FROM booking_notifications WHERE event='test' AND updated>? LIMIT 1").bind(new Date(Date.now()-30000).toISOString()).first();if(recent)fail(429,'too_many_requests');
+ // Limit test messages globally, including concurrent requests. No reservations or inventory writes.
+ const bucket='owner-mail-test:'+Math.floor(Date.now()/30000),expires=new Date(Date.now()+120000).toISOString();
+ const claim=await d.prepare('INSERT INTO booking_limits(key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(bucket,expires).first<{count:number}>();
+ if(!claim||claim.count>1)fail(429,'too_many_requests');
+ await d.prepare('DELETE FROM booking_limits WHERE expires<?').bind(new Date().toISOString()).run();
+ if(!preview){
  const reference='TEST-'+crypto.randomUUID(),id=reference+':test:owner';await d.batch(notificationStatements(d,reference,'test','live',new Date().toISOString()));const status=await sendNotification(d,env,id);return json({ok:status==='accepted',status});
+ }
+ const reference='TEST-'+event.toUpperCase()+'-'+crypto.randomUUID(),sample:BookingMail={reference:'TESZT-'+reference.slice(-8).toUpperCase(),arrival:addDays(nowDay(),14),departure:addDays(nowDay(),16),guests:2,nights:2,total:96000,name:b.language==='en'?'Sample Guest':'Teszt Vendég',email:b.guestEmail.trim(),phone:'',language:b.language,source:'website',mode:'demo',state:event==='requested'?'pending':event==='confirmed'?'confirmed':'cancelled'};
+ const audiences=['guest','owner'] as const,now=new Date().toISOString();
+ await d.batch(audiences.map(a=>d.prepare('INSERT INTO booking_notifications(id,reference,event,audience,updated,payload) VALUES (?,?,?,?,?,?)').bind(reference+':test:'+a,reference,'test',a,now,JSON.stringify(mailContent(event,a,sample,env,true)))));
+ const results=await Promise.all(audiences.map(async audience=>({audience,status:await sendNotification(d,env,reference+':test:'+audience)})));
+ return json({ok:results.every(r=>r.status==='accepted'),status:results.every(r=>r.status==='accepted')?'accepted':'failed',results,reference});
  }
  if(route==='/api/admin/email-retry'&&method==='POST'){
  const b=await body(request),id=clean(b.id,150);const row=await d.prepare('SELECT state FROM booking_notifications WHERE id=?').bind(id).first<{state:string}>();if(!row||!['failed','pending','sending'].includes(row.state))fail(409,'state_changed');const status=await sendNotification(d,env,id);return json({ok:status==='accepted',status});
