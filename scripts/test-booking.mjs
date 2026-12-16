@@ -43,7 +43,7 @@ try{
   const start=fakeCalls.length;const p=await call('admin/email-test',{event,language,guestEmail:'preview@example.test'},true);
   assert.equal(p.ok,true);assert.equal(p.results.length,2);assert.ok(p.results.every(r=>r.status==='accepted'));
   assert.equal(fakeCalls.length,start+2);const sent=fakeCalls.slice(start);const guest=sent.find(x=>x.msg.to[0]==='preview@example.test');const owner=sent.find(x=>x.msg.to[0]==='info@topartnyaralo.hu');
-  assert.ok(guest.msg.subject.includes(subject));assert.ok(guest.msg.subject.startsWith('[TESZT / TEST]'));assert.ok(owner.msg.subject.startsWith('[TESZT / TEST]'));assert.ok(guest.msg.html.includes('Sziklási Szonja'));assert.ok(guest.msg.text.includes('Sziklási Szonja'));assert.equal(guest.msg.reply_to,'info@topartnyaralo.hu');assert.equal(owner.msg.reply_to,'info@topartnyaralo.hu');
+  assert.ok(guest.msg.subject.includes(subject));assert.ok(guest.msg.subject.startsWith('[TESZT / TEST]'));assert.ok(owner.msg.subject.startsWith('[TESZT / TEST]'));assert.ok(guest.msg.html.includes('Sziklási Szonja'));assert.ok(guest.msg.html.includes('width="104" height="104"'));assert.ok(guest.msg.text.includes('Sziklási Szonja'));assert.equal(guest.msg.reply_to,'info@topartnyaralo.hu');assert.equal(owner.msg.reply_to,'info@topartnyaralo.hu');
   assert.equal((await call('admin/email-test',{event,language,guestEmail:'preview@example.test'},true)).httpStatus,429);
   assert.equal(snapshot(),beforePreview);
  }
