@@ -1,40 +1,109 @@
 <!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Tópart · Tulajdonosi felület</title><link rel="icon" href="/assets/topart-symbol-fish-v2.svg"><style>
-:root{--green:#243a30;--cream:#f7f5ee;--line:#d9dcd3;--muted:#667063;--accent:#a1834a}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--green);font:15px/1.5 Arial,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:15px;background:var(--green);color:white;padding:14px max(20px,calc((100% - 1180px)/2))}header div{display:flex;align-items:center;gap:14px}header .brand-symbol{display:block;width:64px;height:64px;flex:none}header .brand-symbol img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent}header a{color:white;text-decoration:none;font-size:14px}main{max-width:1180px;margin:auto;padding:32px 20px 70px}h1{font:normal 44px Georgia;margin:0 0 8px}h2{font:normal 26px Georgia;margin:0 0 18px}h3{font-size:17px;margin-top:0}p{margin:8px 0}.sub{color:var(--muted)}.notice{padding:17px 22px;background:#f0e7d0;border-left:4px solid var(--accent);margin:24px 0}.notice.live{background:#e4ece2;border-color:var(--green)}.panel{background:#fff;padding:24px;border:1px solid var(--line);margin:22px 0;border-radius:6px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.metric{padding:17px;background:#fff;border:1px solid var(--line)}.metric strong{display:block;font-size:27px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px}input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #b6beb1;border-radius:4px;width:100%;background:white;color:var(--green);min-width:0}textarea{min-height:95px;resize:vertical}button{font:600 14px Arial;padding:12px 16px;background:var(--green);color:white;border:1px solid var(--green);border-radius:4px;cursor:pointer}button.secondary{background:white;color:var(--green)}button.cancel{background:white;color:#a12a20;border-color:#daa39d}button:disabled{opacity:.6;cursor:wait}.action{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eef0ea}.scroll{overflow:auto}td small{display:block;color:var(--muted)}.status{padding:12px 0;color:#9b3729;font-weight:600;min-height:16px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.toolbar select{width:auto}.check{flex-direction:row;align-items:flex-start;font-weight:400;margin:13px 0}.check input{width:17px;min-width:17px;margin:4px 0 0}.badge{display:inline-block;padding:3px 7px;border-radius:3px;background:#e7ece3}.badge.demo{background:#f4e8cd}.badge.cancelled{background:#f1dfdc}.help{color:var(--muted);font-size:13px}details summary{cursor:pointer;font-weight:700;margin:14px 0}details .sub{margin-bottom:12px}@media(max-width:720px){main{padding:23px 13px}.panel{padding:17px}.cols,.form-grid,.form-grid.two{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric{padding:12px}h1{font-size:34px}}
-
-/* Shared Tópart dark palette for the private owner dashboard. */
-:root{color-scheme:dark;--green:#c3cbb2;--cream:#1b282e;--line:#53686b;--muted:#bac7c6;--accent:#d8c6a0}
-body{background:var(--cream);color:#f3f0e7}
-header{background:#121e24;color:#f3f0e7}
-.panel,.metric{background:#27393e;border-color:#53686b}
-.notice{background:#493f32;color:#f4e4c1;border-color:#d8b879}
-.notice.live{background:#30483e;color:#e5edde;border-color:#a0b8a2}
-input,select,textarea{background:#1a292e;color:#f3f0e7;border-color:#748b8d}
-button{background:#c3cbb2;border-color:#c3cbb2;color:#18262b}
-button.secondary{background:#384d51;border-color:#778c8e;color:#f3f0e7}
+/* Owner dashboard: same type, surfaces and pearl-white actions as the public site. */
+@font-face{font-family:Cormorant;src:url('/assets/CormorantGaramond_400Regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url('/assets/DMSans_400Regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url('/assets/DMSans_700Bold.woff') format('woff');font-weight:700;font-display:swap}
+:root{
+ color-scheme:dark;--bg:#1b282e;--deep:#121e24;--surface:#26383d;--surface-light:#35484a;
+ --ink:#f3f0e7;--muted:#bac7c6;--line:#53686b;--field-line:#748b8d;
+ --action:#edf0ed;--action-hover:#fff;--action-ink:#1b2b30;--route-accent:#9bd4b3;
+ --serif:Cormorant,Georgia,serif;--sans:DM,Arial,sans-serif;
+ --free:#31474a;--booked:#604142;--blocked:#384c60;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+::selection{background:var(--action);color:var(--action-ink)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--deep);color:var(--ink);border-bottom:1px solid var(--line);padding:14px max(20px,calc((100% - 1180px)/2))}
+header div{display:flex;align-items:center;gap:14px;min-width:0}
+header .brand-symbol{display:block;width:64px;height:64px;flex:none}
+header .brand-symbol img{display:block;width:100%;height:100%;object-fit:contain;background:transparent}
+header a{color:var(--ink);font-size:16px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+header a:hover{color:var(--route-accent)}
+main{max-width:1220px;margin:auto;padding:32px 22px 70px}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.13;letter-spacing:-.025em;color:var(--ink)}
+h1{font-size:clamp(2.65rem,5vw,3.8rem);margin:0 0 8px}
+h2{font-size:clamp(1.95rem,3vw,2.4rem);margin:0 0 16px}
+h3{font-size:1.2rem;margin-top:0;font-weight:700}
+p{margin:8px 0}
+.sub,.help{color:var(--muted)}
+.help{font-size:15px;line-height:1.6}
+.notice{padding:16px 21px;background:#30464b;border:1px solid #6c8b91;border-left:4px solid #9dbbc2;color:var(--ink);margin:23px 0;font-size:16px}
+.notice.live{background:#30483e;color:#e5edde;border-color:#9bd4b3}
+.panel{min-width:0;background:var(--surface);padding:24px;border:1px solid var(--line);margin:22px 0;border-radius:4px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.metric{min-width:0;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.metric span{font-size:16px;color:var(--muted)}
+.metric strong{display:block;font-size:32px;font-variant-numeric:tabular-nums;line-height:1.3}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cols>.panel{margin:0 0 22px}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:flex;min-width:0;flex-direction:column;gap:8px;font-weight:700;font-size:15px;line-height:1.4}
+input,select,textarea{font:400 16px/1.5 var(--sans);padding:11px 12px;border:1px solid var(--field-line);border-radius:3px;width:100%;background:var(--bg);color:var(--ink);min-width:0;min-height:46px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+textarea{min-height:112px;resize:vertical}
+button{font:700 16px/1.35 var(--sans);padding:12px 18px;min-height:46px;background:var(--action);color:var(--action-ink);border:1px solid var(--action);border-radius:3px;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+button:not(:disabled):hover{background:var(--action-hover);border-color:var(--action-hover)}
+button.secondary{background:var(--surface-light);color:var(--ink);border-color:var(--field-line)}
+button.secondary:not(:disabled):hover{background:#46585b;color:var(--ink);border-color:var(--action)}
 button.cancel{background:#443334;color:#ffd1c9;border-color:#c7978e}
-th{background:#384d51;color:#f3f0e7}
-.status{color:#ffbaac}
-.badge{background:#385b4a;color:#e5edde}
-.badge.demo{background:#493f32;color:#f4e4c1}
+button.cancel:not(:disabled):hover{background:#604142;border-color:#ffd1c9}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--action);outline-offset:3px}
+.action{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-light);color:var(--ink);font-weight:700;white-space:nowrap}
+td small{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow:auto;max-width:100%}
+.status{color:#ffbaac;font-weight:700;font-size:16px}
+.status:not(:empty){padding:8px 0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.toolbar h2{margin-bottom:0}
+.toolbar select{width:auto;min-width:120px}
+.check{flex-direction:row;align-items:flex-start;font-weight:400;margin:16px 0;font-size:16px;line-height:1.5}
+.check input{min-height:0;width:20px;min-width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--action)}
+.badge{display:inline-block;padding:4px 8px;border-radius:3px;background:#385b4a;color:#e5edde;font-size:14px;white-space:nowrap}
+.badge.demo{background:#30464b;color:#e0e9e9}
 .badge.cancelled{background:#573b3d;color:#ffcec6}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #d8c6a0;outline-offset:3px}
-
-@font-face{font-family:Jost;src:url('/assets/Jost-Regular.woff') format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:Jost;src:url('/assets/Jost-Bold.woff') format('woff');font-weight:700;font-display:swap}
-body,button{font-family:Jost,Arial,sans-serif}h1,h2{font-family:Jost,Arial,sans-serif;font-weight:400}
-.month-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 12px}
-.month-nav h3{margin:0;font-size:20px;text-transform:capitalize}.month-nav button{padding:7px 16px;font-size:23px;line-height:1}
-.owner-legend{display:flex;flex-wrap:wrap;gap:13px;margin:9px 0 14px;font-size:13px;color:var(--muted)}
-.owner-legend span{display:flex;align-items:center;gap:5px}.owner-legend i{display:inline-block;width:12px;height:12px;border:1px solid #748b8d;border-radius:2px}
-.owner-legend .free{background:#31474a}.owner-legend .booked{background:#604142}.owner-legend .blocked{background:#504a37}.owner-legend .selected{background:#c3cbb2}
-.owner-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.owner-calendar .weekday{text-align:center;font-size:13px;color:var(--muted);font-weight:700;padding:4px 0}
-.owner-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:80px;padding:8px 4px;background:#31474a;color:#f3f0e7;border:1px solid #60777a;border-radius:4px;font-weight:400;line-height:1.2}
-.owner-day .day-num{font-size:18px}.owner-day .day-rate{font-size:13px;white-space:nowrap;color:#dde5da}.owner-day .day-state{font-size:12px;color:#e2e5d9}
-.owner-day.booked{background:#604142;border-color:#ab797b}.owner-day.blocked{background:#504a37;border-color:#a09671}
-.owner-day.chosen{background:#c3cbb2;border-color:#e7ecda;color:#18262b}.owner-day.chosen span{color:#18262b}
-.owner-day:disabled{background:#19292f;border-color:#43585c;color:#9aadaa;cursor:default}.owner-day:disabled span{color:#9aadaa}
-.owner-day:not(:disabled):hover{outline:1px solid #e1d2af;outline-offset:1px}.selection-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;flex-wrap:wrap}.selection-row span{font-weight:600}
-@media(max-width:590px){.owner-calendar{gap:3px}.owner-day{padding:5px 1px;min-height:59px;gap:3px}.owner-day .day-num{font-size:15px}.owner-day .day-rate{font-size:10px}.owner-day .day-state{font-size:10px}.owner-calendar .weekday{font-size:11px}.owner-legend{gap:8px;font-size:12px}.month-nav h3{font-size:17px}.selection-row{font-size:13px}}
+details summary{cursor:pointer;font-size:16px;font-weight:700;margin:16px 0 12px;color:var(--ink)}
+details .sub{margin-bottom:12px}
+.month-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px}
+.month-nav h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(1.65rem,3vw,2.1rem);text-align:center;text-transform:capitalize}
+.month-nav button{padding:8px 16px;font-size:26px;line-height:1;min-width:48px}
+.owner-legend{display:flex;flex-wrap:wrap;gap:15px;margin:10px 0 15px;font-size:14px;color:var(--muted)}
+.owner-legend span{display:flex;align-items:center;gap:6px}
+.owner-legend i{display:inline-block;width:14px;height:14px;border:1px solid var(--field-line);border-radius:2px}
+.owner-legend .free{background:var(--free)}.owner-legend .booked{background:var(--booked)}.owner-legend .blocked{background:var(--blocked)}.owner-legend .selected{background:var(--action)}
+.owner-calendar{display:grid;grid-template-columns:repeat(7,minmax(82px,1fr));gap:6px;max-width:100%;overflow-x:auto;padding:3px;scrollbar-color:#748b8d var(--surface)}
+.owner-calendar .weekday{text-align:center;font-size:14px;color:var(--muted);font-weight:700;padding:4px 0}
+.owner-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:88px;padding:8px 4px;background:var(--free);color:var(--ink);border:1px solid #60777a;border-radius:3px;font-weight:400;line-height:1.25}
+.owner-day .day-num{font-size:20px;font-weight:700}
+.owner-day .day-rate{font-size:14px;white-space:nowrap;color:#e1e9e2;font-variant-numeric:tabular-nums}
+.owner-day .day-state{font-size:13px;color:#e1e9e2}
+.owner-day.booked{background:var(--booked);border-color:#ab797b}
+.owner-day.blocked{background:var(--blocked);border-color:#8498ae}
+.owner-day.chosen{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+.owner-day.chosen span{color:var(--action-ink)}
+.owner-day:disabled{opacity:1;background:var(--bg);border-color:#43585c;color:#96aaa9;cursor:default}
+.owner-day:disabled span{color:#96aaa9}
+.owner-day:not(:disabled):hover{background:var(--surface-light);border-color:var(--action);color:var(--ink)}
+.owner-day.booked:not(:disabled):hover{background:#735153}
+.owner-day.blocked:not(:disabled):hover{background:#465d74}
+.owner-day.chosen:not(:disabled):hover{background:var(--action-hover);color:var(--action-ink)}
+.owner-day:focus-visible{outline-offset:-3px}
+.selection-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;flex-wrap:wrap}
+.selection-row span{font-weight:700;font-size:15px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.cols>.panel{margin:0}.cols{margin:22px 0}}
+@media(max-width:760px){main{padding:24px 16px 54px}.panel{padding:18px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:12px}.metric span{font-size:15px}.metric strong{font-size:28px}}
+@media(max-width:560px){
+ header{padding:12px 16px}header div{gap:9px;font-size:15px}header .brand-symbol{width:44px;height:44px}header a{font-size:14px}
+ main{padding-inline:12px}.panel{padding:15px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric:last-child{grid-column:1/-1}
+ .form-grid,.form-grid.two{grid-template-columns:1fr;gap:14px}.owner-calendar{grid-template-columns:repeat(7,minmax(76px,1fr));gap:4px}
+ .owner-day{min-height:82px;padding:6px 3px}.owner-day .day-num{font-size:18px}.owner-day .day-rate{font-size:13px}.owner-day .day-state{font-size:12px}
+ .owner-legend{gap:9px;font-size:13px}.selection-row{align-items:flex-start}.action button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style><script defer src="/admin.js"></script></head><body>
 <header><div><span class="brand-symbol"><img src="/assets/topart-symbol-fish-v2.svg" alt="Tópart"></span><span>Tópart Nyaraló · Tulajdonos</span></div><a href="/">← Weboldal</a></header>
 <main><h1>Foglalások és árak</h1><p class="sub">Közvetlen foglalási naptár kezelése</p><div id="modeNotice" class="notice" role="status">Betöltés…</div><div id="message" class="status" role="alert"></div>
