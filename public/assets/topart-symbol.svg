@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" aria-labelledby="title">
+  <title id="title">Tópart — five reeds</title>
+  <g stroke="#EDEADF" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="100" cy="100" r="94" stroke-width="2.15"/>
+    <g stroke-width="2.7">
+      <path d="M100 184 C81 166 53 152 48 119 S49 82 36 69"/>
+      <path d="M100 184 C86 154 70 135 73 109 S66 76 68 46"/>
+      <path d="M100 184 C109 153 91 130 98 104 S113 64 101 33"/>
+      <path d="M100 184 C119 163 138 139 127 114 S137 73 134 46"/>
+      <path d="M100 184 C142 167 159 144 150 120 S157 90 164 73"/>
+    </g>
+  </g>
+  <g fill="#EDEADF">
+    <circle cx="34" cy="56" r="3.1"/>
+    <circle cx="68" cy="32" r="3.1"/>
+    <circle cx="100" cy="19" r="3.1"/>
+    <circle cx="134" cy="32" r="3.1"/>
+    <circle cx="166" cy="60" r="3.1"/>
+  </g>
+</svg>

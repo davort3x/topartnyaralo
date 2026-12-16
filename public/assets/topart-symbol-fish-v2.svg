@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" aria-labelledby="title">
+  <title id="title">Tópart — underwater reeds and fish</title>
+  <circle cx="100" cy="100" r="94" stroke="#EDEADF" stroke-width="2.6"/>
+  <g id="fish" stroke="#BFCFCA" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M93 92 76 80l3 18-3 17 17-12c22 22 51 13 74-3-21-21-45-29-74-8Z"/>
+    <path d="M123 85q-1-7 9-11l9 11M130 112l-3 10 12-7"/>
+    <circle cx="153" cy="97" r="2.1" fill="#BFCFCA" stroke="none"/>
+  </g>
+  <g id="reeds" stroke="#EDEADF" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M89 180 C65 164 35 142 40 116 S50 83 37 70"/>
+    <path d="M89 180 C59 150 68 129 63 105 S44 65 58 47"/>
+    <path d="M89 180 C71 150 91 124 77 100 S92 59 77 33"/>
+    <path d="M89 180 C109 153 90 134 105 116 S110 83 103 65"/>
+  </g>
+  <g fill="#EDEADF">
+    <circle cx="34" cy="59" r="3.1"/>
+    <circle cx="62" cy="37" r="3.1"/>
+    <circle cx="73" cy="22" r="3.1"/>
+    <circle cx="99" cy="53" r="3.1"/>
+  </g>
+</svg>
