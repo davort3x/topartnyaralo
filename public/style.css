@@ -1052,3 +1052,74 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
 @media(orientation:landscape) and (max-height:450px) and (min-width:700px){
  .guest-select-menu[data-layout="calendar"][data-open="true"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:3px}
 }
+
+/* Booking date controls: one consistent, site-owned calendar on every browser. */
+.calendar-date-field{min-width:0}
+#availabilityStep .calendar-date-field label{display:block}
+#availabilityStep .calendar-date-trigger{
+ display:flex;justify-content:space-between;align-items:center;gap:5px;
+ width:100%;min-width:0;min-height:40px;padding:6px 9px;
+ border:1px solid #667d80;border-radius:5px;background:#1a292e;
+ color:#e2e8e2;font:inherit;font-size:14px;text-align:left;line-height:1.2;cursor:pointer
+}
+.calendar-date-value{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.calendar-date-trigger .hero-date-icon{flex-basis:16px;width:16px;height:16px;color:#c9d5ce}
+#availabilityStep .calendar-date-trigger:hover,#availabilityStep .calendar-date-trigger[aria-expanded=true]{border-color:#c8cfb9;background:#304448}
+#availabilityStep .calendar-date-trigger.has-date{color:#f4f1e8}
+.calendar-date-trigger:focus-visible,.date-picker-dialog button:focus-visible{outline:2px solid #e0d4b7;outline-offset:2px}
+#availabilityStep .guest-select-trigger{border-radius:5px}
+#availabilityStep .calendar-day{border-radius:6px;border-color:#52686b;background:#2c4044;transition:background .15s,border-color .15s}
+#availabilityStep .calendar-day.busy{background:#1c2c30;border-color:#3a5054}
+#availabilityStep .calendar-day:not(:disabled):hover{background:#40575a;border-color:#c6cdb5}
+#availabilityStep .calendar-day.in-range{background:#465e58;border-color:#68847a}
+#availabilityStep .calendar-day.today:not(.selected){box-shadow:inset 0 -2px #c2cbb1}
+#availabilityStep .calendar-day.selected.today{box-shadow:none}
+.date-picker-dialog{
+ position:fixed;inset:auto;margin:0;width:min(392px,calc(100% - 16px));max-width:none;
+ max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;
+ padding:16px;background:#243639;color:#f2efe7;border:1px solid #728985;
+ border-radius:14px;box-shadow:0 20px 60px #091417b3;
+ font-family:var(--sans);box-sizing:border-box;
+}
+.date-picker-dialog::backdrop{background:#0b181b86;backdrop-filter:blur(2px)}
+.date-picker-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #4b6264}
+.date-picker-header h3{font-family:var(--serif);font-size:25px;font-weight:400;letter-spacing:-.025em;line-height:1.15;margin:0}
+.date-picker-close{display:grid;place-items:center;width:32px;height:32px;padding:0;background:transparent;border:1px solid #587073;border-radius:7px;color:#e8eee8;font-size:26px;line-height:1;cursor:pointer}
+.date-picker-close:hover{background:#3e5355}
+.date-picker-month{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 8px}
+.date-picker-month h4{font-family:var(--sans);font-size:17px;font-weight:650;line-height:1.2;text-transform:capitalize;text-align:center;margin:0}
+.date-picker-month .month-control{border-radius:7px;width:36px;height:36px;flex-basis:36px}
+.date-picker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.date-picker-grid .day-heading{color:#c0cdc9;font-size:12px;text-align:center;padding:3px 0}
+.date-picker-grid .calendar-day{min-height:42px;border-radius:6px;border:1px solid #485f62;background:#30474a;font-size:14px;gap:2px;line-height:1.1;padding:3px 0}
+.date-picker-grid .day-price{font-size:10px;color:#cddbd3;letter-spacing:-.04em}
+.date-picker-grid .calendar-day.busy{background:#1c2c30;border-color:#34494d;color:#9baaa8}
+.date-picker-grid .calendar-day:disabled{opacity:.6;cursor:default}
+.date-picker-grid .calendar-day.in-range{background:#496359;border-color:#68847a}
+.date-picker-grid .calendar-day:not(:disabled):hover{background:#40575a;border-color:#c6cdb5}
+.date-picker-grid .calendar-day.selected{background:#edf0e8!important;color:#18262b!important;border-color:#edf0e8;opacity:1}
+.date-picker-grid .calendar-day.selected .day-price{color:#233a37}
+.date-picker-grid .calendar-day.today:not(.selected){box-shadow:inset 0 -2px #c2cbb1}
+.date-picker-footer{border-top:1px solid #4b6264;padding-top:9px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b9c9c5;font-size:13px}
+.date-picker-clear{padding:7px 9px;background:transparent;border:1px solid #69817c;border-radius:5px;color:#ecefe8;font:inherit;cursor:pointer}
+.date-picker-clear:hover:not(:disabled){background:#3e5355}
+.date-picker-clear:disabled{opacity:.45;cursor:default}
+@media(max-width:560px){#availabilityStep .calendar-date-trigger{font-size:12px;padding:6px 5px}.calendar-date-trigger .hero-date-icon{width:14px;height:14px;flex-basis:14px}.date-picker-dialog{padding:12px}.date-picker-grid .calendar-day{min-height:44px}}
+@media(max-width:380px){.date-picker-grid .day-price{font-size:9px}.date-picker-dialog{padding:10px}}
+@media(max-height:720px) and (orientation:portrait){#availabilityStep .calendar-date-trigger{min-height:35px}}
+@media(orientation:landscape) and (max-height:580px){#availabilityStep .calendar-date-trigger{min-height:36px;font-size:12px}.date-picker-dialog{padding:9px}.date-picker-header{padding-bottom:5px}.date-picker-header h3{font-size:21px}.date-picker-month{margin:5px 0 4px}.date-picker-grid .calendar-day{min-height:30px;padding:2px 0;gap:1px}.date-picker-footer{margin-top:5px;padding-top:4px}}
+@media(orientation:landscape) and (max-height:420px){
+ .date-picker-dialog{padding:7px 9px}
+ .date-picker-header{padding-bottom:4px}
+ .date-picker-close{width:26px;height:26px;font-size:22px}
+ .date-picker-header h3{font-size:20px}
+ .date-picker-month{margin:4px 0 3px}
+ .date-picker-month .month-control{width:30px;height:30px;flex-basis:30px}
+ .date-picker-month h4{font-size:15px}
+ .date-picker-grid{gap:2px}
+ .date-picker-grid .day-heading{padding:1px 0;font-size:11px}
+ .date-picker-grid .calendar-day{min-height:27px;font-size:12px;padding:2px 0;gap:0;line-height:1}
+ .date-picker-grid .calendar-day .day-price{font-size:9px;line-height:1}
+ .date-picker-footer{margin-top:4px;padding-top:3px;font-size:12px}
+ .date-picker-clear{padding:4px 7px}
+}
