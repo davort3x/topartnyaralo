@@ -1,3 +1,4 @@
+import { telegramAction, telegramStatus, notifyTelegramBooking } from "./booking-telegram";
 import { mailConfig, mailContent, notificationStatements, sendBookingNotifications, sendNotification, type MailEvent, type BookingMail } from "./booking-email";
 type DB = D1Database;
 type Settings={weekday:number,weekend:number,cleaning:number,minimum:number,city_tax:number,live_enabled:number,booking_flow:string,terms_hu:string,terms_en:string,privacy_hu:string,privacy_en:string};
@@ -77,7 +78,7 @@ async function limit(db:DB,request:Request,email:string){
 const eventFor=(state:string):MailEvent=>state==='pending'?'requested':state==='cancelled'?'cancelled':'confirmed';
 function resultOf(b:BookingRow,emailStatus:string){let saved={};try{saved=b.quote_json?JSON.parse(b.quote_json):{}}catch{}delete (saved as any).policyText;return {...saved,reference:b.reference,mode:b.mode,arrival:b.arrival,departure:b.departure,nights:b.nights,guests:b.guests,total:b.total,state:b.state,emailStatus};}
 async function existingRequest(db:DB,key:string,body:any,email:string){const row=await db.prepare('SELECT * FROM bookings WHERE request_key=?').bind(key).first<BookingRow>();if(!row)return null;if(row.email.toLowerCase()!==email.toLowerCase()||row.arrival!==body.arrival||row.departure!==body.departure||row.guests!==body.guests||row.total!==body.expectedTotal)fail(409,'request_conflict');const status=await db.prepare('SELECT state FROM booking_notifications WHERE reference=? AND event=? AND audience=\'guest\'').bind(row.reference,eventFor(row.state)).first<{state:string}>();return resultOf(row,status?.state||'not_requested')}
-async function createBooking(db:DB,env:Cloudflare.Env,s:Settings,b:any,source:string,request?:Request){
+async function createBooking(db:DB,env:Cloudflare.Env,s:Settings,b:any,source:string,request?:Request,ctx?:ExecutionContext){
  const m=modeOf(s),name=clean(b.name,100),email=clean(b.email,200),phone=clean(b.phone,40),notes=clean(b.notes,500),lang=b.language==='en'?'en':'hu';
  if(!name||(source==='website'?!emailValid(email):!!email&&!emailValid(email)))fail(400,'invalid_contact');
  if(source==='website'&&(b.accept!==true||clean(b.website,200)))fail(400,'accept_required');
@@ -98,10 +99,14 @@ async function createBooking(db:DB,env:Cloudflare.Env,s:Settings,b:any,source:st
  ...(notify?notificationStatements(db,reference,event,m,created):[])];
  const result=await db.batch(statements);if(result.some(r=>!r.success))fail(409,'unavailable');
  }catch(e){if(e instanceof APIError)throw e;const duplicate=await existingRequest(db,key,b,email);if(duplicate)return duplicate;if(/unique|constraint/i.test(String(e)))fail(409,'unavailable');throw e}
+ if(m==='live'&&source==='website'){
+  const delivery=notifyTelegramBooking(db,env,{reference,arrival:q.arrival,departure:q.departure,guests:q.guests,total:q.total,state});
+  if(ctx)ctx.waitUntil(delivery);else await delivery;
+ }
  const emailStatus=notify&&m==='live'?await sendBookingNotifications(db,env,reference,event):'not_requested';
  return {...q,reference,state,emailStatus};
 }
-export async function reservationsAPI(request:Request,env:Cloudflare.Env,dev:boolean):Promise<Response>{
+export async function reservationsAPI(request:Request,env:Cloudflare.Env,dev:boolean,ctx?:ExecutionContext):Promise<Response>{
  try{
  const db=env.DB;if(!db)fail(503,'database_unavailable');
  const d=db as DB; const u=new URL(request.url); const route=u.pathname;const method=request.method;
@@ -117,7 +122,11 @@ export async function reservationsAPI(request:Request,env:Cloudflare.Env,dev:boo
  const b=await body(request);return json(await quote(d,s,b.arrival,b.departure,b.guests));
  }
  if(route==='/api/booking/reserve'&&method==='POST'){
- const b=await body(request);return json(await createBooking(d,env,s,b,'website',request),201);
+ const b=await body(request);return json(await createBooking(d,env,s,b,'website',request,ctx),201);
+ }
+ if(route==='/api/admin/telegram'&&method==='POST'){
+ const b=await body(request);if(!['check','pair','confirm','test','disconnect'].includes(b.action))fail(400,'invalid_request');
+ return json(await telegramAction(d,env,b.action));
  }
  if(route==='/api/admin/manual-quote'&&method==='POST'){const b=await body(request);return json(await quote(d,{...s,live_enabled:b.mode==='live'?1:0},b.arrival,b.departure,b.guests));}
  if(route==='/api/admin/manual'&&method==='POST'){
@@ -128,8 +137,8 @@ export async function reservationsAPI(request:Request,env:Cloudflare.Env,dev:boo
  const blocks=await d.prepare('SELECT day,reference,mode FROM inventory WHERE kind=\'block\' AND day>=? ORDER BY day LIMIT 730').bind(nowDay()).all();
  const rates=await d.prepare('SELECT * FROM rate_overrides WHERE day>=? ORDER BY day LIMIT 730').bind(nowDay()).all();
  const notifications=await d.prepare('SELECT id,reference,event,audience,state,attempts,first_attempt,updated,provider_id,error FROM booking_notifications ORDER BY updated DESC LIMIT 1000').all();
- const test=await testPassed(d,env);
- return json({settings:s,bookings:rows.results,blocks:blocks.results,rates:rates.results,today:nowDay(),notifications:notifications.results,email:{...mailConfig(env),testPassed:!!test}});
+ const test=await testPassed(d,env);const telegram=await telegramStatus(d,env);const telegramLog=await d.prepare("SELECT reference,status,updated FROM telegram_booking_log ORDER BY updated DESC LIMIT 300").all();
+ return json({settings:s,bookings:rows.results,blocks:blocks.results,rates:rates.results,today:nowDay(),notifications:notifications.results,telegram,telegramLog:telegramLog.results,email:{...mailConfig(env),testPassed:!!test}});
  }
  if(route==='/api/admin/settings'&&method==='POST'){
  const b=await body(request);

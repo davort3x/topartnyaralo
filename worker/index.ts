@@ -15,7 +15,7 @@ export default {
  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
   const url=new URL(request.url);
   const dev=import.meta.env.DEV;
-  if(url.pathname.startsWith('/api/booking/')||url.pathname.startsWith('/api/admin/'))return reservationsAPI(request,env,dev);
+  if(url.pathname.startsWith('/api/booking/')||url.pathname.startsWith('/api/admin/'))return reservationsAPI(request,env,dev,ctx);
   if(url.pathname==='/admin'||url.pathname==='/admin/'){
    if(!isAdmin(request,env,dev)){
     if(!request.headers.get('oai-authenticated-user-id'))return html('<!doctype html><title>Owner sign-in</title><p><a href="/signin-with-chatgpt?return_to=%2Fadmin" target="_top">Sign in with ChatGPT to access the owner panel</a></p>',401,true);

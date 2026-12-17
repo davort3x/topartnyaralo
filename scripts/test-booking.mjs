@@ -62,5 +62,43 @@ try{
  sql.prepare("UPDATE booking_notifications SET updated='2000-01-01' WHERE event='test'").run();sql.prepare("DELETE FROM booking_limits WHERE key LIKE 'owner-mail-test:%'").run();
  failure=true;const bad=await call('admin/email-test',{event:'confirmed',language:'en',guestEmail:'preview@example.test'},true);assert.equal(bad.ok,false);assert.ok(bad.results.every(r=>r.status==='failed'));failure=false;
  assert.equal((await call('admin/email-retry',{id:bad.reference+':test:guest'},true)).ok,true);assert.equal(snapshot(),beforePreview);
- globalThis.fetch=oldFetch;console.log('PASS: migrations, admin authentication, demo isolation, instant booking, request/approval, conflict prevention, cancellation, phone booking, live gate, mock Resend success/failure/retry, idempotency, escaping, spam trap, paired email previews, signature, policy snapshots and rate limiting.');
+ // Dedicated Telegram bot: validated key, expiring private-chat pairing, explicit test,
+ // demo isolation, one notification per live booking, redaction and failure isolation.
+ const resendMock=globalThis.fetch;const telegramCalls=[];let updates=[],telegramFailure=false;
+ env.TELEGRAM_BOT_API='1234567890:fake-test-token-do-not-use-123456';
+ globalThis.fetch=async(url,options)=>{
+  if(!url.startsWith('https://api.telegram.org/'))return resendMock(url,options);
+  assert.ok(url.startsWith('https://api.telegram.org/bot'+env.TELEGRAM_BOT_API+'/'));
+  const method=url.split('/').at(-1),params=JSON.parse(options.body);telegramCalls.push({method,params});
+  if(telegramFailure)return Response.json({ok:false},{status:503});
+  return Response.json({ok:true,result:method==='getMe'?{is_bot:true,username:'TopartTestBot'}:method==='getUpdates'?updates:{message_id:1}});
+ };
+ assert.equal((await call('admin/telegram',{action:'check'})).httpStatus,401);
+ assert.equal((await call('admin/telegram',{action:'check'},true)).username,'TopartTestBot');
+ assert.equal((await call('admin/telegram',{action:'test'},true)).status,'not_connected');
+ sql.prepare("DELETE FROM booking_limits WHERE key LIKE 'telegram:test:%'").run();
+ const pair=await call('admin/telegram',{action:'pair'},true);
+ assert.ok(pair.link.startsWith('https://t.me/TopartTestBot?start='));
+ const pairCode=new URL(pair.link).searchParams.get('start');
+ assert.ok(!JSON.stringify(await call('admin/data',undefined,true)).includes(pairCode));
+ assert.equal((await call('admin/telegram',{action:'confirm'},true)).status,'pair_waiting');
+ updates=[{message:{text:'/start '+pairCode,date:Math.floor(Date.now()/1000),chat:{type:'group',id:1234},from:{is_bot:false}}}];
+ assert.equal((await call('admin/telegram',{action:'confirm'},true)).status,'pair_waiting');
+ updates[0].message.chat.type='private';
+ assert.equal((await call('admin/telegram',{action:'confirm'},true)).status,'connected');
+ assert.equal((await call('admin/telegram',{action:'confirm'},true)).status,'pair_expired');
+ const state=await call('admin/data',undefined,true);
+ assert.equal(state.telegram.connected,true);assert.ok(!JSON.stringify(state).includes(env.TELEGRAM_BOT_API));assert.ok(!Object.hasOwn(state.telegram,'chat_id'));
+ assert.equal((await call('admin/telegram',{action:'test'},true)).status,'sent');
+ let sent=telegramCalls.filter(c=>c.method==='sendMessage');assert.equal(sent.length,1);assert.ok(sent[0].params.text.includes('TESZT'));
+ const demoTelegram=await booking(30,33,'demo');assert.equal((await call('booking/reserve',demoTelegram)).httpStatus,201);assert.equal(telegramCalls.filter(c=>c.method==='sendMessage').length,1);
+ assert.equal((await call('admin/settings',{...settings,live_enabled:1},true)).httpStatus,200);
+ const liveTelegram=await booking(35,38,'live','Private Name','private@example.test');
+ const bookedTelegram=await call('booking/reserve',liveTelegram);assert.equal(bookedTelegram.httpStatus,201);
+ const sentBooking=telegramCalls.filter(c=>c.method==='sendMessage').at(-1);assert.ok(sentBooking.params.text.includes(bookedTelegram.reference));assert.ok(!sentBooking.params.text.includes('Private Name'));assert.ok(!sentBooking.params.text.includes('private@example.test'));
+ assert.equal((await call('booking/reserve',liveTelegram)).reference,bookedTelegram.reference);assert.equal(telegramCalls.filter(c=>c.method==='sendMessage').length,2);
+ telegramFailure=true;const failedTelegram=await booking(40,43,'live','Other','other2@example.test');const failedResult=await call('booking/reserve',failedTelegram);assert.equal(failedResult.httpStatus,201);assert.equal(failedResult.emailStatus,'accepted');assert.equal((await call('admin/data',undefined,true)).telegramLog.find(x=>x.reference===failedResult.reference).status,'api_error');
+ telegramFailure=false;
+ assert.equal((await call('admin/telegram',{action:'disconnect'},true)).status,'disconnected');assert.equal((await call('admin/data',undefined,true)).telegram.connected,false);
+ globalThis.fetch=oldFetch;console.log('PASS: migrations, admin authentication, demo isolation, instant booking, request/approval, conflict prevention, cancellation, phone booking, live gate, mock Resend success/failure/retry, idempotency, escaping, spam trap, paired email previews, signature, policy snapshots, rate limiting and Telegram pairing, test, demo isolation, delivery, redaction and failure isolation.');
 }finally{rmSync(temp,{recursive:true,force:true})}

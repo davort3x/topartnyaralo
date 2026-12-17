@@ -53,3 +53,11 @@ export const bookingNotifications=sqliteTable('booking_notifications',{
 export const bookingLimits=sqliteTable('booking_limits',{
  key:text('key').primaryKey(),count:integer('count').notNull(),expires:text('expires').notNull()
 });
+
+export const telegramConnection=sqliteTable('telegram_connection',{
+ id:integer('id').primaryKey(),chatId:text('chat_id'),tokenHash:text('token_hash'),pairHash:text('pair_hash'),
+ pairTokenHash:text('pair_token_hash'),pairExpires:integer('pair_expires'),username:text('username'),lastStatus:text('last_status'),lastSent:text('last_sent')
+});
+export const telegramBookingLog=sqliteTable('telegram_booking_log',{
+ reference:text('reference').primaryKey(),status:text('status').notNull(),updated:text('updated').notNull()
+});
