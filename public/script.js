@@ -13,32 +13,50 @@ const formatDate=s=>new Intl.DateTimeFormat(tr('hu-HU','en-GB'),{dateStyle:'medi
 const money=n=>new Intl.NumberFormat(tr('hu-HU','en-GB')).format(n)+' Ft';
 function el(tag,txt,cls){const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;return x}
 // Both guest selectors share the same accessible, themed listbox. Native selects
-// remain the form data source (and a functional fallback on older browsers).
+// remain the form data source. A positioned overlay works even without Popover API support.
 const guestDropdowns=[];
 let openGuestDropdown=null;
 function syncGuestDropdowns(){guestDropdowns.forEach(d=>d.sync())}
 function closeGuestDropdown(){openGuestDropdown?.close()}
 function enhanceGuestSelect(select){
- if(typeof HTMLElement.prototype.showPopover!=='function')return;
  const field=select.parentElement,label=field.querySelector('label'),base=select.id+'-picker';
+ const inCalendar=select===g;
+ let nativePopover=inCalendar&&typeof HTMLElement.prototype.showPopover==='function';
  const trigger=el('button',null,'guest-select-trigger'),value=el('span',null,'guest-select-value'),chevron=el('span',null,'guest-select-chevron'),menu=el('div',null,'guest-select-menu');
  const options=[...select.options].sort((x,y)=>Number(x.value)-Number(y.value));
  label.id=base+'-label';label.htmlFor=base;trigger.id=base;value.id=base+'-value';menu.id=base+'-list';
  trigger.type='button';trigger.setAttribute('role','combobox');trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',menu.id);trigger.setAttribute('aria-labelledby',label.id+' '+value.id);
- chevron.setAttribute('aria-hidden','true');trigger.append(value,chevron);menu.setAttribute('popover','manual');menu.setAttribute('role','listbox');menu.setAttribute('aria-labelledby',label.id);
+ chevron.setAttribute('aria-hidden','true');trigger.append(value,chevron);menu.hidden=true;menu.dataset.layout=inCalendar?'calendar':'hero';menu.setAttribute('role','listbox');menu.setAttribute('aria-labelledby',label.id);
+ function usePositionedMenu(){nativePopover=false;menu.removeAttribute('popover');menu.classList.add('guest-select-positioned');(inCalendar?bookingDialog:document.body).append(menu)}
+ if(nativePopover)menu.setAttribute('popover','manual');else usePositionedMenu();
  const items=options.map((opt,i)=>{const item=el('div',null,'guest-select-option');item.id=base+'-option-'+i;item.setAttribute('role','option');item.append(el('span',null,'guest-option-text'),el('span',null,'guest-option-check'));item.lastChild.setAttribute('aria-hidden','true');item.addEventListener('pointerdown',e=>e.preventDefault());item.addEventListener('click',()=>choose(i));menu.append(item);return item});
  let active=0;
  const guestText=n=>language==='en'?n+' '+(n===1?'guest':'guests'):n+' vendég';
  function sync(){value.textContent=select===g?select.value:guestText(Number(select.value));items.forEach((item,i)=>{item.firstChild.textContent=guestText(Number(options[i].value));item.setAttribute('aria-selected',String(options[i].value===select.value))});trigger.disabled=select.disabled}
  function highlight(i){active=(i+items.length)%items.length;items.forEach((item,j)=>item.classList.toggle('is-active',j===active));trigger.setAttribute('aria-activedescendant',items[active].id);const row=items[active],top=row.offsetTop-menu.scrollTop;if(top<0)menu.scrollTop=row.offsetTop;else if(top+row.offsetHeight>menu.clientHeight)menu.scrollTop=row.offsetTop+row.offsetHeight-menu.clientHeight}
- function close(){if(menu.matches(':popover-open'))menu.hidePopover();trigger.setAttribute('aria-expanded','false');trigger.removeAttribute('aria-activedescendant');items.forEach(item=>item.classList.remove('is-active'));if(openGuestDropdown===control)openGuestDropdown=null}
- function open(){if(trigger.disabled)return;closeGuestDropdown();sync();openGuestDropdown=control;menu.showPopover();trigger.setAttribute('aria-expanded','true');const box=trigger.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight,pad=8,gap=5;const width=Math.min(vw-2*pad,Math.max(box.width,156));menu.style.width=width+'px';menu.style.maxHeight='';const wanted=menu.offsetHeight,below=vh-box.bottom-gap-pad,above=box.top-gap-pad,useAbove=below<wanted&&above>below,room=Math.max(34,useAbove?above:below);menu.style.maxHeight=room+'px';menu.style.left=Math.max(pad,Math.min(box.right-width,vw-width-pad))+'px';menu.style.top=(useAbove?Math.max(pad,box.top-gap-menu.offsetHeight):Math.min(vh-pad-menu.offsetHeight,box.bottom+gap))+'px';highlight(Math.max(0,options.findIndex(opt=>opt.value===select.value)))}
+ function close(){if(nativePopover&&menu.dataset.open==='true'){try{menu.hidePopover()}catch{}}menu.hidden=true;delete menu.dataset.open;trigger.setAttribute('aria-expanded','false');trigger.removeAttribute('aria-activedescendant');items.forEach(item=>item.classList.remove('is-active'));if(openGuestDropdown===control)openGuestDropdown=null}
+ function open(){
+  if(trigger.disabled)return;closeGuestDropdown();sync();openGuestDropdown=control;
+  menu.hidden=false;menu.dataset.open='true';
+  if(nativePopover){try{menu.showPopover()}catch{usePositionedMenu()}}
+  trigger.setAttribute('aria-expanded','true');
+  const box=trigger.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight,pad=8,gap=5;
+  const dialogBox=inCalendar&&!nativePopover?bookingDialog.getBoundingClientRect():null;
+  const leftEdge=dialogBox?Math.max(pad,dialogBox.left+pad):pad,rightEdge=dialogBox?Math.min(vw-pad,dialogBox.right-pad):vw-pad;
+  const topEdge=dialogBox?Math.max(pad,dialogBox.top+pad):pad,bottomEdge=dialogBox?Math.min(vh-pad,dialogBox.bottom-pad):vh-pad;
+  const width=Math.min(rightEdge-leftEdge,Math.max(box.width,156));menu.style.width=width+'px';menu.style.maxHeight='';
+  const wanted=menu.offsetHeight,below=bottomEdge-box.bottom-gap,above=box.top-gap-topEdge,useAbove=below<wanted&&above>below,room=Math.max(34,useAbove?above:below);
+  menu.style.maxHeight=room+'px';
+  const x=Math.max(leftEdge,Math.min(box.right-width,rightEdge-width)),y=useAbove?Math.max(topEdge,box.top-gap-menu.offsetHeight):Math.min(bottomEdge-menu.offsetHeight,box.bottom+gap);
+  menu.style.left=(dialogBox?x-dialogBox.left-bookingDialog.clientLeft+bookingDialog.scrollLeft:x)+'px';menu.style.top=(dialogBox?y-dialogBox.top-bookingDialog.clientTop+bookingDialog.scrollTop:y)+'px';
+  highlight(Math.max(0,options.findIndex(opt=>opt.value===select.value)));
+ }
  function choose(i){if(!options[i])return;const changed=select.value!==options[i].value;select.value=options[i].value;sync();close();trigger.focus({preventScroll:true});if(changed)select.dispatchEvent(new Event('change',{bubbles:true}))}
  const control={sync,close,contains:t=>trigger.contains(t)||menu.contains(t)};
  trigger.addEventListener('click',()=>openGuestDropdown===control?close():open());
  trigger.addEventListener('keydown',e=>{const expanded=openGuestDropdown===control;if(e.key==='Tab'){close();return}if(e.key==='Escape'&&expanded){e.preventDefault();e.stopPropagation();close();return}if(['ArrowDown','ArrowUp','Home','End','Enter',' '].includes(e.key)){e.preventDefault();if(!expanded){open();if(e.key==='Home')highlight(0);if(e.key==='End')highlight(items.length-1);return}if(e.key==='Enter'||e.key===' '){choose(active);return}highlight(e.key==='Home'?0:e.key==='End'?items.length-1:active+(e.key==='ArrowDown'?1:-1))}else if(/^[1-6]$/.test(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!expanded)open();highlight(options.findIndex(opt=>opt.value===e.key))}});
- trigger.addEventListener('blur',()=>{if(openGuestDropdown===control)close()});
- select.addEventListener('change',sync);select.hidden=true;select.tabIndex=-1;select.setAttribute('aria-hidden','true');field.append(trigger,menu);guestDropdowns.push(control);sync();
+ trigger.addEventListener('blur',e=>{if(openGuestDropdown===control&&e.relatedTarget&&!control.contains(e.relatedTarget))close()});
+ select.addEventListener('change',sync);select.hidden=true;select.tabIndex=-1;select.setAttribute('aria-hidden','true');field.append(trigger);if(nativePopover)field.append(menu);guestDropdowns.push(control);sync();
 }
 enhanceGuestSelect(guests);enhanceGuestSelect(g);
 document.addEventListener('pointerdown',e=>{if(openGuestDropdown&&!openGuestDropdown.contains(e.target))closeGuestDropdown()},true);

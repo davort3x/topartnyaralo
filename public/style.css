@@ -1023,7 +1023,10 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
   max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;
   font-family:var(--sans);font-size:14px;line-height:1.25
 }
-.guest-select-menu:popover-open{display:block}
+.guest-select-menu[hidden]{display:none!important}
+.guest-select-menu[data-open="true"]{display:block}
+.guest-select-positioned{z-index:1000}
+.guest-select-positioned[data-layout="calendar"]{position:absolute}
 .guest-select-option{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   min-height:36px;padding:8px 10px;border-radius:4px;cursor:pointer;color:#e9efea;
@@ -1047,5 +1050,5 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
  .guest-select-option{min-height:32px;padding-block:6px}
 }
 @media(orientation:landscape) and (max-height:450px) and (min-width:700px){
- .calendar-guest-field .guest-select-menu:popover-open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:3px}
+ .guest-select-menu[data-layout="calendar"][data-open="true"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:3px}
 }
