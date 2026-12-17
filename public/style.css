@@ -1126,3 +1126,9 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
 /* Restored dialog focus stays accessible without leaving a mouse/touch outline. */
 html[data-input-mode="pointer"] .hero-date-picker:focus,
 html[data-input-mode="pointer"] .calendar-date-trigger:focus{outline:none}
+
+/* Design credit — restrained, readable attribution in both languages. */
+.footer-credit{max-width:1240px;margin:12px auto 0;text-align:center;color:#a9bab9;font-size:12px;line-height:1.55}
+.footer-credit a{color:#d4dfdc;font-weight:600;white-space:nowrap;transition:color .18s ease}
+.footer-credit a:hover,.footer-credit a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.footer-credit a:focus-visible{outline:2px solid #d4dfdc;outline-offset:3px}
