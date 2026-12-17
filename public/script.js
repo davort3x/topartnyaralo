@@ -1,5 +1,9 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// Native dialog focus restoration can otherwise display a ring after pointer dismissal.
+document.addEventListener('pointerdown',()=>{document.documentElement.dataset.inputMode='pointer'},true);
+document.addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta'].includes(e.key))document.documentElement.dataset.inputMode='keyboard'},true);
+
 let language=document.documentElement.lang==='en'?'en':'hu';
 const tr=(hu,en)=>language==='en'?en:hu;
 const gallery=[['drone-overlook','A nyaraló kertje és környezete','The cabin, garden and surroundings'],['house','A faház és a kert','Cabin and garden'],['terrace','Kilátás a teraszról','Terrace view'],['bedroom','Hálószoba','Bedroom'],['dock','Berek-holtág és a nyaraló','Berek oxbow and cabin'],['jacuzzi','Fedett jakuzzi','Covered hot tub'],['waterfront','Kert és tűzrakó','Garden and fire pit'],['living','Nappali','Living area'],['kitchen','Felszerelt konyha','Equipped kitchen'],['playground','Játszótér','Playground'],['garden','Kert az erdő szélén','Garden beside the woods'],['view','Kilátás','View'],['winter','Téli csend','Winter quiet'],['fishing','Egy vendég fogása','A guest’s catch'],['aerial','A nyaraló madártávlatból','Aerial view'],['location-pin','A Tópart Nyaraló elhelyezkedése','Tópart Nyaraló marked on the Berek oxbow'],['evening-terrace','Gyertyafényes este a teraszon','Candlelit terrace evening']];
