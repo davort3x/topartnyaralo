@@ -997,3 +997,55 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
   #availabilityStep .calendar-fields label:last-child{grid-column:1/-1}
   #availabilityStep .calendar-fields input,#availabilityStep .calendar-fields select{font-size:12px;padding:5px 4px;min-height:36px}
 }
+
+/* A compact, on-brand guest selector, with an overlay that never expands the calendar. */
+#guests[hidden],#calGuests[hidden]{display:none!important}
+.calendar-guest-field{min-width:0}
+.calendar-guest-field>label{display:block}
+#availabilityStep .calendar-fields label:nth-child(2){grid-column:auto}
+.guest-select-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;min-width:0;min-height:38px;padding:0;color:#f1f1e9;
+  background:transparent;border:0;border-radius:3px;cursor:pointer;font-size:16px;
+  font-weight:500;text-align:left;line-height:1.15;transition:background-color .15s,border-color .15s
+}
+.guest-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guest-select-chevron{width:8px;height:8px;flex:none;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-right:3px;color:#c6d2cc}
+.guest-select-trigger[aria-expanded="true"] .guest-select-chevron{transform:rotate(225deg) translate(-2px,-1px)}
+.guest-select-trigger:focus-visible{outline:2px solid #dfd4b4;outline-offset:2px}
+.guest-select-trigger:disabled{opacity:.5;cursor:not-allowed}
+#availabilityStep .guest-select-trigger{min-height:40px;padding:6px 7px;background:#1a292e;border:1px solid #667d80;color:#f1f1e9;font-size:14px;border-radius:2px}
+#availabilityStep .guest-select-trigger:hover,#availabilityStep .guest-select-trigger[aria-expanded="true"]{border-color:#a8c6b6;background:#263b40}
+.guest-select-menu{
+  position:fixed;inset:auto;margin:0;box-sizing:border-box;
+  padding:5px;border:1px solid #81968f;border-radius:8px;
+  background:#24363a;color:#f1f1e9;box-shadow:0 12px 32px #0a151b70;
+  max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;
+  font-family:var(--sans);font-size:14px;line-height:1.25
+}
+.guest-select-menu:popover-open{display:block}
+.guest-select-option{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:36px;padding:8px 10px;border-radius:4px;cursor:pointer;color:#e9efea;
+  white-space:nowrap;font-weight:500
+}
+.guest-select-option[aria-selected="true"]{background:#bfcfc2;color:#172b2c;font-weight:700}
+.guest-select-option.is-active:not([aria-selected="true"]),.guest-select-option:hover:not([aria-selected="true"]){background:#3b5052;color:#fff}
+.guest-select-option.is-active{outline:1px solid #87a398;outline-offset:-1px}
+.guest-option-check{flex:0 0 12px;width:12px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);visibility:hidden;margin-top:-3px}
+.guest-select-option[aria-selected="true"] .guest-option-check{visibility:visible}
+@media(max-width:860px){.hero-v3 .guest-select-trigger{min-height:34px;font-size:14px}}
+@media(max-width:560px){
+ .hero-v3 .guest-select-trigger{min-height:44px}
+ #availabilityStep .guest-select-trigger{font-size:12px;padding:6px 4px}
+ .guest-select-option{min-height:40px}
+}
+@media(max-height:720px) and (orientation:portrait){#availabilityStep .guest-select-trigger{min-height:35px}}
+@media(orientation:landscape) and (max-height:580px) and (min-width:560px){
+ #availabilityStep .calendar-guest-field{grid-column:1/-1}
+ #availabilityStep .guest-select-trigger{min-height:36px;font-size:12px;padding:5px 4px}
+ .guest-select-option{min-height:32px;padding-block:6px}
+}
+@media(orientation:landscape) and (max-height:450px) and (min-width:700px){
+ .calendar-guest-field .guest-select-menu:popover-open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:3px}
+}
