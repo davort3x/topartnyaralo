@@ -1127,8 +1127,14 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
 html[data-input-mode="pointer"] .hero-date-picker:focus,
 html[data-input-mode="pointer"] .calendar-date-trigger:focus{outline:none}
 
-/* Design credit — restrained, readable attribution in both languages. */
-.footer-credit{max-width:1240px;margin:12px auto 0;text-align:center;color:#a9bab9;font-size:12px;line-height:1.55}
-.footer-credit a{color:#d4dfdc;font-weight:600;white-space:nowrap;transition:color .18s ease}
-.footer-credit a:hover,.footer-credit a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
+/* Design credit — a single, generous native link, including on touch screens. */
+.footer-credit{max-width:1240px;margin:4px auto 0;text-align:center;color:#a9bab9;font-size:12px;line-height:1.55;position:relative;z-index:1}
+.footer-credit a{display:inline-flex;align-items:center;justify-content:center;gap:.32em;min-height:44px;padding:0 12px;color:#d4dfdc;font-weight:600;white-space:nowrap;touch-action:manipulation;transition:color .18s ease;-webkit-tap-highlight-color:#d4dfdc30}
+.footer-credit-label{color:#a9bab9;font-weight:400}
+.footer-credit-name{text-decoration:underline;text-decoration-color:#758587;text-underline-offset:3px}
+.footer-credit a:hover,.footer-credit a:focus-visible,.footer-credit a:active{color:#fff}
 .footer-credit a:focus-visible{outline:2px solid #d4dfdc;outline-offset:3px}
+@media(max-width:768px),(pointer:coarse){
+ .footer-credit a{min-width:min(100%,240px);min-height:48px;font-size:13px}
+ .footer{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+}
