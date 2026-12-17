@@ -18,6 +18,17 @@ try{
  const call=async (path,body,admin=false)=>{const headers=body?{'Content-Type':'application/json','Origin':'https://example.test'}:{};if(admin)Object.assign(headers,{'oai-authenticated-user-email':'owner@example.test','oai-authenticated-user-id':'test-owner'});const r=await reservationsAPI(new Request('https://example.test/api/'+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined}),env,false);return {httpStatus:r.status,...await r.json()}};
  const add=(n)=>{const d=new Date(nowDay()+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
  const booking=async (start,end,mode='demo',name='Test <Guest>',email='guest@example.test')=>{const q=await call('booking/quote',{arrival:add(start),departure:add(end),guests:2});assert.equal(q.httpStatus,200);return {...q,expectedTotal:q.total,mode,name,email,language:'en',accept:true,requestKey:crypto.randomUUID()}};
+ // The data-only migration fills blanks; reruns preserve owner edits and never change live settings.
+ const seed=readFileSync('drizzle/0003_booking_policy_drafts.sql','utf8');
+ const seedDB=new DatabaseSync(':memory:');
+ for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')&&!f.startsWith('0003_')).sort())seedDB.exec(readFileSync('drizzle/'+file,'utf8').replaceAll('--> statement-breakpoint',''));
+ seedDB.prepare("INSERT INTO property_settings(id,weekday,weekend,cleaning,minimum,city_tax,live_enabled,booking_flow,terms_en) VALUES(1,48000,58000,0,2,0,0,'request','Owner text')").run();
+ seedDB.exec(seed);const seeded=seedDB.prepare('SELECT * FROM property_settings WHERE id=1').get();
+ assert.equal(seeded.terms_en,'Owner text');for(const key of ['terms_hu','privacy_hu','privacy_en'])assert.ok(seeded[key].includes('[[')&&seeded[key].length<=3000);
+ assert.equal(seeded.live_enabled,0);assert.equal(seeded.booking_flow,'request');assert.equal(seeded.weekday,48000);
+ seedDB.exec(seed);assert.deepEqual(seedDB.prepare('SELECT * FROM property_settings WHERE id=1').get(),seeded);
+ seedDB.prepare("UPDATE property_settings SET live_enabled=1, privacy_en='' WHERE id=1").run();seedDB.exec(seed);assert.equal(seedDB.prepare('SELECT privacy_en FROM property_settings WHERE id=1').get().privacy_en,'');
+ seedDB.close();
  assert.equal((await call('admin/data')).httpStatus,401);
  const a=await booking(2,5);const first=await call('booking/reserve',a);assert.equal(first.state,'confirmed');assert.equal(first.emailStatus,'not_requested');assert.equal((await call('booking/reserve',a)).reference,first.reference);assert.equal((await call('booking/quote',{arrival:a.arrival,departure:a.departure,guests:2})).httpStatus,409);assert.equal(fakeCalls.length,0);
  const settings={weekday:48000,weekend:58000,minimum:2,cleaning:0,city_tax:0,live_enabled:0,booking_flow:'request',terms_hu:'test',terms_en:'test',privacy_hu:'test',privacy_en:'test',confirmLive:true};

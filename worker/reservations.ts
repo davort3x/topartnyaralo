@@ -23,7 +23,7 @@ const adminAuth=(request:Request,env:Cloudflare.Env,dev:boolean)=>{
 };
 export const isAdmin=adminAuth;
 async function settings(db:DB){return (await db.prepare('SELECT * FROM property_settings WHERE id=1').first<Settings>())||{...demoSettings}}
-function publicSettings(s:Settings){return {mode:modeOf(s),flow:s.booking_flow,minimum:s.minimum,weekday:s.weekday,weekend:s.weekend,cleaning:s.cleaning,cityTax:s.city_tax,termsHu:s.terms_hu,termsEn:s.terms_en,privacyHu:s.privacy_hu,privacyEn:s.privacy_en}}
+function publicSettings(s:Settings){return {mode:modeOf(s),flow:s.booking_flow,minimum:s.minimum,weekday:s.weekday,weekend:s.weekend,cleaning:s.cleaning,cityTax:s.city_tax,termsHu:s.live_enabled?s.terms_hu:"",termsEn:s.live_enabled?s.terms_en:"",privacyHu:s.live_enabled?s.privacy_hu:"",privacyEn:s.live_enabled?s.privacy_en:""}}
 function parseRange(a:unknown,b:unknown,maxDays:number,pastAllowed=false){
  if(!isDate(a)||!isDate(b))fail(400,'invalid_dates');
  const start=a as string,end=b as string;

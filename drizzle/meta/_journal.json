@@ -22,6 +22,13 @@
       "when": 1797455274873,
       "tag": "0002_booking_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797496303524,
+      "tag": "0003_booking_policy_drafts",
+      "breakpoints": true
     }
   ]
 }
