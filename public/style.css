@@ -905,3 +905,95 @@ main .experiences .experience-card .experience-media img[style*="--photo-ratio"]
 @media(max-width:380px){.calendar-day .day-price{font-size:9px}.calendar-price-heading{font-size:11px}}
 
 .month-control svg{display:block;width:20px;height:20px;pointer-events:none}
+
+/* Fit the date-selection step to the available viewport, not to a fixed desktop height.
+   Retain dialog scrolling as a safety fallback for accessibility zoom / open keyboards. */
+#bookingDialog[data-step="calendar"]{
+  --cal-pad:clamp(12px,2.4dvh,22px);
+  --cal-cell:clamp(38px,calc((100dvh - 450px)/6),52px);
+  --cal-gap:3px;
+  padding:var(--cal-pad);
+  max-height:calc(100dvh - 16px);
+  width:min(640px,calc(100% - 16px));
+  max-width:none;
+}
+#bookingDialog[data-step="calendar"] .dialog-close{
+  display:grid;place-items:center;width:36px;height:36px;padding:0;top:10px;right:10px;font-size:29px;
+}
+#bookingDialog[data-step="calendar"] .dialog-top .eyebrow{margin:0 40px 4px 0;font-size:11px;line-height:1.2;padding:0}
+#bookingDialog[data-step="calendar"] h2{
+  margin:0;padding-right:30px;font-size:clamp(1.85rem,4.3vw,2.6rem);line-height:1.06
+}
+#bookingDialog[data-step="calendar"] .booking-mode{
+  margin:8px 0 0;padding:6px 9px;font-size:12px;line-height:1.3
+}
+#availabilityStep .calendar-top{margin:10px 0 5px;gap:8px}
+#availabilityStep .month-control{width:38px;height:38px;flex-basis:38px}
+#availabilityStep .calendar-top h3{font-size:18px;line-height:1.2}
+#availabilityStep .calendar-legend{margin:0 0 5px;gap:5px 12px;line-height:1.25}
+#availabilityStep .calendar-price-heading{margin-bottom:4px;line-height:1.2}
+#availabilityStep .calendar{gap:var(--cal-gap);min-height:0}
+#availabilityStep .day-heading{font-size:12px;padding:1px 0;line-height:1.25}
+#availabilityStep .calendar-day{min-height:var(--cal-cell);padding:2px 0;gap:2px;line-height:1.08;font-size:15px}
+#availabilityStep .calendar-day .day-price{font-size:clamp(10px,1.7vw,13px);line-height:1.15;letter-spacing:-.035em}
+#availabilityStep .calendar-fields{margin:9px 0 3px;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.64fr)}
+#availabilityStep .calendar-fields label:last-child{grid-column:auto}
+#availabilityStep .calendar-fields label span{font-size:13px;line-height:1.2;margin:0 0 4px}
+#availabilityStep .calendar-fields input,#availabilityStep .calendar-fields select{min-height:40px;font-size:14px;padding:6px 7px;line-height:1.15}
+#availabilityStep .calendar-instructions{margin:0 0 5px;font-size:12px;line-height:1.3}
+#availabilityStep #quoteStatus:empty{display:none}
+#availabilityStep #quoteStatus{min-height:0;margin:3px 0 6px;line-height:1.25;font-size:12px}
+#availabilityStep .calendar-quote-total{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;
+  padding:7px 10px;background:#364d48;border-radius:3px;font-size:14px;line-height:1.25
+}
+#availabilityStep .calendar-quote-total strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+#availabilityStep #continueBooking{width:100%;max-width:none;min-height:44px;padding:9px 12px;margin:0;font-size:15px;line-height:1.2}
+@media(max-width:560px){
+  #bookingDialog[data-step="calendar"]{--cal-pad:12px;--cal-cell:clamp(39px,calc((100dvh - 345px)/6),50px)}
+  #availabilityStep .calendar-top h3{font-size:17px}
+  #availabilityStep .calendar-day{font-size:14px}
+  #availabilityStep .calendar-day .day-price{font-size:11px}
+  #availabilityStep .calendar-fields input,#availabilityStep .calendar-fields select{font-size:12px!important;padding:6px 4px!important}
+}
+@media(max-width:380px){
+  #bookingDialog[data-step="calendar"]{--cal-pad:9px;--cal-gap:2px}
+  #availabilityStep .calendar-day .day-price{font-size:10px}
+  #availabilityStep .calendar-fields{gap:4px}
+  #availabilityStep .calendar-fields label span{font-size:12px}
+}
+@media(max-height:720px) and (orientation:portrait){
+  #bookingDialog[data-step="calendar"]{--cal-pad:9px;--cal-cell:clamp(32px,calc((100dvh - 355px)/6),43px);--cal-gap:2px;max-height:calc(100dvh - 10px)}
+  #bookingDialog[data-step="calendar"] .dialog-top .eyebrow{display:none}
+  #bookingDialog[data-step="calendar"] h2{font-size:clamp(1.5rem,6vw,2rem);line-height:1.03}
+  #bookingDialog[data-step="calendar"] .booking-mode{margin-top:5px;padding:4px 7px;font-size:11px}
+  #availabilityStep .calendar-top{margin:6px 0 3px}
+  #availabilityStep .month-control{width:34px;height:34px;flex-basis:34px}
+  #availabilityStep .calendar-legend{font-size:11px;margin-bottom:4px;gap:4px 8px}
+  #availabilityStep .calendar-price-heading{font-size:11px;margin-bottom:2px}
+  #availabilityStep .day-heading{font-size:11px;padding:0}
+  #availabilityStep .calendar-day{font-size:13px;gap:1px;padding:1px 0}
+  #availabilityStep .calendar-day .day-price{font-size:10px}
+  #availabilityStep .calendar-fields{margin:5px 0 3px}
+  #availabilityStep .calendar-fields label span{margin-bottom:2px}
+  #availabilityStep .calendar-fields input,#availabilityStep .calendar-fields select{min-height:35px}
+  #availabilityStep .calendar-quote-total{padding:4px 7px;margin-bottom:4px;font-size:13px}
+  #availabilityStep #continueBooking{min-height:40px;padding:7px 10px;font-size:14px}
+}
+@media(orientation:landscape) and (max-height:580px) and (min-width:560px){
+  #bookingDialog[data-step="calendar"]{--cal-pad:9px;--cal-gap:2px;--cal-cell:clamp(27px,calc((100dvh - 187px)/6),44px);width:min(900px,calc(100% - 16px));max-height:calc(100dvh - 10px)}
+  #bookingDialog[data-step="calendar"] .dialog-top .eyebrow{display:none}
+  #bookingDialog[data-step="calendar"] h2{font-size:1.65rem}
+  #bookingDialog[data-step="calendar"] .booking-mode{margin-top:4px;padding:4px 8px;font-size:11px}
+  #availabilityStep{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:center}
+  #availabilityStep .calendar-top{margin:5px 0 3px}
+  #availabilityStep .month-control{width:32px;height:32px;flex-basis:32px}
+  #availabilityStep .calendar-legend{font-size:10px;margin-bottom:3px;gap:4px 8px}
+  #availabilityStep .calendar-price-heading{font-size:11px;margin-bottom:2px}
+  #availabilityStep .day-heading{font-size:11px;padding:0}
+  #availabilityStep .calendar-day{font-size:13px;padding:1px 0;gap:1px}
+  #availabilityStep .calendar-day .day-price{font-size:clamp(10px,1.5vw,12px)}
+  #availabilityStep .calendar-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0 0 5px}
+  #availabilityStep .calendar-fields label:last-child{grid-column:1/-1}
+  #availabilityStep .calendar-fields input,#availabilityStep .calendar-fields select{font-size:12px;padding:5px 4px;min-height:36px}
+}
