@@ -86,7 +86,22 @@ $('#prevPhoto').onclick=()=>displayPhoto(galleryIndex-1);$('#nextPhoto').onclick
 document.addEventListener('keydown',e=>{if(lightbox.open){if(e.key==='ArrowLeft')displayPhoto(galleryIndex-1);if(e.key==='ArrowRight')displayPhoto(galleryIndex+1)}});
 function setLanguage(v){language=v;document.documentElement.lang=v;$$('[data-hu][data-en]').forEach(x=>{if(x.hasAttribute('data-html'))x.innerHTML=x.dataset[v];else x.textContent=x.dataset[v]});$$('[data-language]').forEach(x=>{if(x.dataset.language===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});$('#languagePicker').setAttribute('aria-label',tr('Nyelv','Language'));$('#nav').setAttribute('aria-label',tr('Főmenü','Main navigation'));$('#menu').setAttribute('aria-label',tr('Menü','Menu'));for(const [id,hu,en] of [['closeBooking','Bezárás','Close'],['closeGallery','Bezárás','Close'],['prevPhoto','Előző kép','Previous photo'],['nextPhoto','Következő kép','Next photo'],['prevMonth','Előző hónap','Previous month'],['nextMonth','Következő hónap','Next month'],['datePickerClose','Bezárás','Close'],['datePickerPrev','Előző hónap','Previous month'],['datePickerNext','Következő hónap','Next month']])$('#'+id).setAttribute('aria-label',tr(hu,en));$$('.gallery-image').forEach(x=>x.setAttribute('aria-label',gallery[Number(x.dataset.index)]?.[v==='hu'?1:2]||''));syncHeroDates();syncGuestDropdowns();if(lightbox.open)displayPhoto(galleryIndex);if(bookingDialog.open){setMode();renderCalendar();if(currentQuote){summary($('#quotePreview'),currentQuote);summary($('#bookingSummary'),currentQuote)}if(confirmed)renderConfirmed();policies()}}
 
-$('#menu').onclick=()=>{const open=$('#nav').classList.toggle('open');$('#menu').setAttribute('aria-expanded',String(open))};$$('nav a').forEach(x=>x.onclick=()=>{$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')});
+// Responsive navigation: the disclosure closes on a tap outside, without consuming that tap.
+const navMenu=$('#nav'),navToggle=$('#menu');
+const navCompact=window.matchMedia('(max-width: 1280px)');
+function setNavOpen(open){
+ navMenu.classList.toggle('open',open);
+ navToggle.setAttribute('aria-expanded',String(open));
+}
+navToggle.addEventListener('click',()=>setNavOpen(!navMenu.classList.contains('open')));
+navMenu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setNavOpen(false)));
+document.addEventListener('click',e=>{
+ if(navMenu.classList.contains('open')&&!navMenu.contains(e.target)&&!navToggle.contains(e.target))setNavOpen(false);
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&navMenu.classList.contains('open')){setNavOpen(false);navToggle.focus({preventScroll:true})}
+});
+navCompact.addEventListener('change',()=>setNavOpen(false));
 async function api(path,data){const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});let out;try{out=await r.json()}catch{throw Error('server_error')}if(!r.ok)throw Error(out.error||'server_error');return out}
 function errorText(k){return ({invalid_dates:tr('Érvénytelen dátumok. Válasszatok jövőbeli, legfeljebb 30 éjszakás tartózkodást.','Select valid future dates for a stay of up to 30 nights.'),minimum_nights:tr('A minimum tartózkodás '+(settings?.minimum||2)+' éjszaka.','Minimum stay is '+(settings?.minimum||2)+' nights.'),unavailable:tr('Ezek között a dátumok között már foglalt éjszaka van. Válasszatok más időpontot.','These dates include an unavailable night. Please choose different dates.'),price_changed:tr('Az ár megváltozott. Kérjük, ellenőrizzétek újra.','The price changed. Please check the new quote.'),mode_changed:tr('A foglalási mód megváltozott. Nyissátok meg újra a naptárt.','Booking mode changed. Please reopen the calendar.'),invalid_contact:tr('Ellenőrizzétek a nevet és az e-mail-címet.','Check your name and email address.'),accept_required:tr('Fogadjátok el a feltételeket.','Please accept the terms.'),too_many_requests:tr('Túl sok kérés. Próbálkozzatok később.','Too many requests. Please try again later.'),policies_changed:tr('A feltételek változtak. Ellenőrizzétek újra.','The terms changed. Please review them again.'),request_conflict:tr('A kérés megváltozott. Ellenőrizzétek a dátumokat.','Your request changed. Please review the dates.')})[k]||tr('Nem sikerült betölteni. Próbáljátok újra.','Unable to load. Please try again.')}
 function datePickerTarget(){return datePickerField===b&&a.value?'departure':'arrival'}
