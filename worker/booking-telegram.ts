@@ -4,19 +4,46 @@ type Connection = {id:number; chat_id:string|null; token_hash:string|null; pair_
 const tokenOf=(env:Cloudflare.Env)=>env.TELEGRAM_BOT_API?.trim()||'';
 const validToken=(token:string)=>/^\d+:[A-Za-z0-9_-]{20,}$/.test(token);
 const digest=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+// Return only fixed diagnostic categories, never exception text or a URL containing a token.
+function networkCategory(error:unknown){
+ const msg=error instanceof Error?error.name+' '+error.message:'';
+ if(/timeout|abort/i.test(msg))return 'timeout';
+ if(/block|denied|not allowed|restrict|forbidden|egress|disallowed|prohibit/i.test(msg))return 'network_blocked';
+ if(/dns|resolve|enotfound/i.test(msg))return 'dns_error';
+ if(/tls|certificate|ssl/i.test(msg))return 'tls_error';
+ if(/redirect/i.test(msg))return 'unexpected_redirect';
+ if(/connection|connect|fetch|network|socket/i.test(msg))return 'network_error';
+ return 'request_error';
+}
+async function publicProbe(){
+ try{
+  const response=await fetch('https://api.telegram.org/',{method:'GET',signal:AbortSignal.timeout(6000),redirect:'manual'});
+  return 'http_'+response.status;
+ }catch(error){return networkCategory(error)}
+}
 async function telegram(env:Cloudflare.Env,method:string,params:Record<string,unknown>={}){
  const token=tokenOf(env);
  if(!token)return {ok:false,status:'not_configured'};
  if(!validToken(token))return {ok:false,status:'invalid_token'};
  try{
-  const response=await fetch('https://api.telegram.org/bot'+token+'/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params),signal:AbortSignal.timeout(5000),redirect:'error'});
+  // getMe is read-only and supports GET. Never follow a redirect carrying a bot token.
+  const options:RequestInit=method==='getMe'?{method:'GET',signal:AbortSignal.timeout(8000),redirect:'manual'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params),signal:AbortSignal.timeout(8000),redirect:'manual'};
+  const response=await fetch('https://api.telegram.org/bot'+token+'/'+method,options);
   if(response.status===401||response.status===404)return {ok:false,status:'invalid_token'};
   if(response.status===409)return {ok:false,status:'webhook_conflict'};
   if(response.status===429)return {ok:false,status:'rate_limited'};
-  if(!response.ok)return {ok:false,status:'api_error'};
-  const payload=await response.json() as any;
+  if(response.status>=300&&response.status<400)return {ok:false,status:'unexpected_redirect'};
+  if(!response.ok){console.warn('Telegram HTTP',method,response.status);return {ok:false,status:response.status===403?'api_forbidden':'api_error',httpStatus:response.status}}
+  let payload:any;
+  try{payload=await response.json()}catch{return {ok:false,status:'invalid_response'}}
   return payload.ok===true?{ok:true,status:'verified',result:payload.result}:{ok:false,status:'api_error'};
- }catch{return {ok:false,status:'network_error'}}
+ }catch(error){
+  const status=networkCategory(error);
+  const probe=method==='getMe'?await publicProbe():undefined;
+  // Both values are restricted enums/status codes; never log the original exception.
+  console.warn('Telegram transport diagnostic',method,status,probe||'not_checked');
+  return {ok:false,status,probe};
+ }
 }
 const row=(db:DB)=>db.prepare('SELECT * FROM telegram_connection WHERE id=1').first<Connection>();
 async function connection(db:DB,env:Cloudflare.Env){
@@ -29,7 +56,7 @@ export async function telegramStatus(db:DB,env:Cloudflare.Env){
 }
 async function check(env:Cloudflare.Env){
  const r=await telegram(env,'getMe');
- if(!r.ok)return {ok:false,status:r.status};
+ if(!r.ok)return {ok:false,status:r.status,probe:r.probe,httpStatus:r.httpStatus};
  const username=r.result?.username;
  if(r.result?.is_bot!==true||typeof username!=='string'||!/^\w{5,32}$/.test(username))return {ok:false,status:'api_error'};
  return {ok:true,status:'verified',username};

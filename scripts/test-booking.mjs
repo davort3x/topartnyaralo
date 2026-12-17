@@ -69,12 +69,21 @@ try{
  globalThis.fetch=async(url,options)=>{
   if(!url.startsWith('https://api.telegram.org/'))return resendMock(url,options);
   assert.ok(url.startsWith('https://api.telegram.org/bot'+env.TELEGRAM_BOT_API+'/'));
-  const method=url.split('/').at(-1),params=JSON.parse(options.body);telegramCalls.push({method,params});
+  const method=url.split('/').at(-1),params=options.body?JSON.parse(options.body):{};telegramCalls.push({method,params});
   if(telegramFailure)return Response.json({ok:false},{status:503});
   return Response.json({ok:true,result:method==='getMe'?{is_bot:true,username:'TopartTestBot'}:method==='getUpdates'?updates:{message_id:1}});
  };
  assert.equal((await call('admin/telegram',{action:'check'})).httpStatus,401);
  assert.equal((await call('admin/telegram',{action:'check'},true)).username,'TopartTestBot');
+ const previousTelegramMock=globalThis.fetch;
+ globalThis.fetch=async(url,options)=>{
+  if(url==='https://api.telegram.org/'){assert.equal(options.redirect,'manual');return new Response(null,{status:302})}
+  assert.equal(options.method,'GET');assert.equal(options.redirect,'manual');
+  throw new Error('Connection blocked by policy '+env.TELEGRAM_BOT_API);
+ };
+ const diag=await call('admin/telegram',{action:'check'},true);assert.equal(diag.status,'network_blocked');assert.equal(diag.probe,'http_302');assert.ok(!JSON.stringify(diag).includes(env.TELEGRAM_BOT_API));
+ globalThis.fetch=previousTelegramMock;
+
  assert.equal((await call('admin/telegram',{action:'test'},true)).status,'not_connected');
  sql.prepare("DELETE FROM booking_limits WHERE key LIKE 'telegram:test:%'").run();
  const pair=await call('admin/telegram',{action:'pair'},true);
